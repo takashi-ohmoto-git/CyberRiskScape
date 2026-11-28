@@ -115,6 +115,20 @@ describe('contextLookup', () => {
     expect(contextToMarkdown(contextLookup(project(), { ip: '203.0.113.1' }))).toContain('見つからなかった');
   });
 
+  it('md：上流・下流・ログの送り先・住所を出し、ログの送り先が無ければ未設定と書く', () => {
+    const md = contextToMarkdown(contextLookup(project(), { ip: '203.0.113.10' }));
+    expect(md).toContain('- 住所: 203.0.113.10, WWW.example.com');
+    expect(md).toContain('- ログの送り先: 未設定');
+    expect(md).toContain('- 上流: C5 前段プロキシ（1 段）');
+    expect(md).toContain('- 下流: ');
+  });
+
+  it('json：searched と notes を返す', () => {
+    const r = contextLookup(project(), { ip: '203.0.113.1' });
+    expect(r.searched).toEqual({ assets: 2, bomComponents: 1 });
+    expect(r.notes).toEqual([]);
+  });
+
   it('プロジェクトを書き換えない', () => {
     const p = project();
     const before = JSON.stringify(p);

@@ -64,6 +64,9 @@ export function contextToMarkdown(r: ContextResult): string {
     '',
   ];
   if (r.noAttacker) lines.push('- 図に攻撃者（AI エージェント攻撃者）のノードが無く、露出を評価できない。`--attacker` で指定するか、図に攻撃者を置く。', '');
+  if (r.matches.length === 0) {
+    for (const n of r.notes.filter((x) => x.startsWith('この図には照合できる'))) lines.push(`- ${n}`, '');
+  }
   if (r.truncated) lines.push('- 一致が多いため先頭だけを表示している。', '');
   if (r.matches.length === 0) {
     lines.push('- 該当する資産・部品・ノードは見つからなかった。', '');
@@ -79,6 +82,14 @@ export function contextToMarkdown(r: ContextResult): string {
     lines.push(`- ノード: ${m.node.layer} ${m.node.elementalId} ${cell(m.node.name)}（${m.node.type}）`);
     lines.push(`- 信頼境界: ${m.node.boundaries.map((b) => `${cell(b.label)}（${b.trustLevel}）`).join('、') || '—'}`);
     lines.push(`- 前段: ${(m.frontDoors ?? []).map((f) => `${f.elementalId} ${cell(f.name)}（${f.type}）`).join('、') || '—'}`);
+    if (m.node.addresses.length > 0) lines.push(`- 住所: ${m.node.addresses.map(cell).join(', ')}`);
+    lines.push(`- ログの送り先: ${m.node.logSink ? `${m.node.logSink.elementalId} ${cell(m.node.logSink.name)}` : '未設定'}`);
+    if (m.path && m.path.upstream.length > 0) {
+      lines.push(`- 上流: ${m.path.upstream.map((h) => `${h.elementalId} ${cell(h.name)}（${h.hops} 段）`).join(' ← ')}`);
+    }
+    if (m.path && m.path.downstream.length > 0) {
+      lines.push(`- 下流: ${m.path.downstream.map((h) => `${h.elementalId} ${cell(h.name)}`).join('、')}`);
+    }
     const ex = m.exposure!;
     lines.push(
       `- 露出: ${EXPOSURE_TEXT[ex.value]}${ex.assumed ? '（仮定）' : ''}／届く標的: ${ex.reachesTargets.map((t) => `${cell(t.name)}（${t.hops} ホップ）`).join('、') || '—'}`,
@@ -86,7 +97,7 @@ export function contextToMarkdown(r: ContextResult): string {
     );
     lines.push(`### 脅威（${m.threats!.length} 件）`, '');
     for (const t of m.threats!) {
-      lines.push(`- ${t.effectiveSeverity}${t.suppressed ? '（対応方針で抑制済み）' : ''} ${cell(t.name)}${t.canonicalId ? ` [${t.canonicalId}]` : ''}`);
+      lines.push(`- ${t.effectiveSeverity}${t.suppressed ? '（対応方針で抑制済み）' : ''} ${cell(t.name)}${t.assumed ? '（仮定）' : ''}${t.canonicalId ? ` [${t.canonicalId}]` : ''}`);
     }
     lines.push('', `### 指摘（${m.findings!.length} 件）`, '');
     if (m.findings!.length > 0) {
