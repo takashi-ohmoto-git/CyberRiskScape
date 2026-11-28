@@ -60,3 +60,20 @@ surfaces:
   - id: noRateLimit
     outcomes: [privesc, exfil]
     canonicalIds: [login-credential-guessing, api-bulk-data-harvesting]
+
+  - id: machineReadableDescription
+    outcomes: [recon]
+    canonicalIds: [machine-readable-api-description-exposure]
+
+  - id: responseOracle
+    outcomes: [recon]
+    canonicalIds: [response-discrepancy-enumeration]
+
+  - id: selfRegistration
+    outcomes: [privesc]
+    canonicalIds: [self-registration-authenticated-access]
+    declaredBy: selfRegistration
+
+  - id: exposedNonProduction
+    outcomes: [privesc, exfil]
+    canonicalIds: [exposed-nonproduction-environment]

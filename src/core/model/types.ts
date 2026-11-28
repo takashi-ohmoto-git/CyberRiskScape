@@ -281,6 +281,11 @@ export const POSTURE_FIELD_VALUES = {
   deserializesInput: ['Yes', 'No'],
   /** 認証前に届く組み込みのルート（管理・診断・デバッグ用の経路等）を持つか。入口の高価値の面の判定にだけ使う。未入力は数えない（明示宣言時のみ。2026-11-28 ユーザー承認の例外） */
   preAuthBuiltinRoutes: ['Yes', 'No'],
+  /**
+   * 誰でも自分でアカウントを作れるか（自己登録）。Yes のとき、自己登録のルールが出て、入口の高価値の面に数える。
+   * 未入力は数えない（明示宣言時のみ。2026-11-28 ユーザー承認の例外）。
+   */
+  selfRegistration: ['Yes', 'No'],
   dataPermission: ['Enforced', 'None'],
   /** データ資産の保有の必要性 */
   dataNecessity: ['Required', 'UnderReview', 'NotRequired'],
@@ -336,7 +341,7 @@ export const POSTURE_GROUP_FIELDS: Readonly<Record<PostureGroup, readonly Postur
   meteredCalls: ['meteredCalls', 'meteredCallLimit'],
   businessFlow: ['sensitiveBusinessFlow', 'businessFlowProtection'],
   dataPermission: ['dataPermission'],
-  inputFeatures: ['fileUpload', 'deserializesInput', 'preAuthBuiltinRoutes'],
+  inputFeatures: ['fileUpload', 'deserializesInput', 'preAuthBuiltinRoutes', 'selfRegistration'],
 };
 
 /** 運用状況。すべて optional。未設定は `Unknown`＝対策なしとして脅威を評価する。 */
@@ -376,6 +381,7 @@ export interface NodePosture {
   fileUpload?: (typeof POSTURE_FIELD_VALUES.fileUpload)[number];
   deserializesInput?: (typeof POSTURE_FIELD_VALUES.deserializesInput)[number];
   preAuthBuiltinRoutes?: (typeof POSTURE_FIELD_VALUES.preAuthBuiltinRoutes)[number];
+  selfRegistration?: (typeof POSTURE_FIELD_VALUES.selfRegistration)[number];
   dataNecessity?:(typeof POSTURE_FIELD_VALUES.dataNecessity)[number];
   recordVolume?: (typeof POSTURE_FIELD_VALUES.recordVolume)[number];
   /** 最終点検日（YYYY-MM-DD）。記録用で脅威の判定には使わない。全型で入力可。 */

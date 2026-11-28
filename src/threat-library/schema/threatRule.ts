@@ -169,6 +169,7 @@ export const NodePostureSchema = z.object({
   fileUpload: z.enum(POSTURE_FIELD_VALUES.fileUpload).optional(),
   deserializesInput: z.enum(POSTURE_FIELD_VALUES.deserializesInput).optional(),
   preAuthBuiltinRoutes: z.enum(POSTURE_FIELD_VALUES.preAuthBuiltinRoutes).optional(),
+  selfRegistration: z.enum(POSTURE_FIELD_VALUES.selfRegistration).optional(),
   dataNecessity: z.enum(POSTURE_FIELD_VALUES.dataNecessity).optional(),
   recordVolume: z.enum(POSTURE_FIELD_VALUES.recordVolume).optional(),
   lastReviewedAt: PostureDateSchema.optional(),
@@ -225,6 +226,7 @@ export const PostureMatchSchema = z
     fileUpload: postureValues(POSTURE_FIELD_VALUES.fileUpload),
     deserializesInput: postureValues(POSTURE_FIELD_VALUES.deserializesInput),
     preAuthBuiltinRoutes: postureValues(POSTURE_FIELD_VALUES.preAuthBuiltinRoutes),
+    selfRegistration: postureValues(POSTURE_FIELD_VALUES.selfRegistration),
     dataNecessity:postureValues(POSTURE_FIELD_VALUES.dataNecessity),
     recordVolume: postureValues(POSTURE_FIELD_VALUES.recordVolume),
   })

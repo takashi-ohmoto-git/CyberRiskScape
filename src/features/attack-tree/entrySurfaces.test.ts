@@ -136,19 +136,39 @@ describe('loadEntrySurfaces', () => {
 });
 
 describe('同梱の入口の面の表', () => {
-  it('10 の面があり、canonicalId はすべて脅威ライブラリに存在する', () => {
+  it('14 の面があり、canonicalId はすべて脅威ライブラリに存在する', () => {
     const known = new Set(BUNDLED_THREAT_LIBRARY.rules.map((r) => r.canonicalId));
     const missing = BUNDLED_ENTRY_SURFACES.flatMap((s) => s.canonicalIds).filter((c) => !known.has(c));
-    expect(BUNDLED_ENTRY_SURFACES).toHaveLength(10);
+    expect(BUNDLED_ENTRY_SURFACES).toHaveLength(14);
     expect(missing).toEqual([]);
   });
 
-  it('明示が要る面は 3 つ（fileUpload・deserialization・preAuthBuiltinRoute）', () => {
+  it('明示が要る面は 4 つ（fileUpload・deserialization・preAuthBuiltinRoute・selfRegistration）', () => {
     expect(BUNDLED_ENTRY_SURFACES.filter((s) => s.declaredBy).map((s) => s.id).sort()).toEqual([
       'deserialization',
       'fileUpload',
       'preAuthBuiltinRoute',
+      'selfRegistration',
     ]);
+  });
+
+  describe('selfRegistration: 運用状況の selfRegistration が Yes のときだけ数え、届き得る先は privesc', () => {
+    const t = threat('api', 'self-registration-authenticated-access');
+
+    it('Yes → 数える', () => {
+      const n = node('api', 'BACKEND_API', { posture: { selfRegistration: 'Yes' } });
+      const r = evaluateEntrySurfaces(n, [n], [t]);
+      expect(ids(r)).toEqual(['selfRegistration']);
+      expect(r.outcomes).toEqual(['privesc']);
+    });
+
+    it.each([
+      ['未入力', undefined],
+      ['No', 'No' as const],
+    ])('%s → 数えない', (_label, value) => {
+      const n = node('api', 'BACKEND_API', value ? { posture: { selfRegistration: value } } : {});
+      expect(ids(evaluateEntrySurfaces(n, [n], [t]))).toEqual([]);
+    });
   });
 
   it('noRateLimit: declaredBy を持たず、outcomes と canonicalIds が決めた値', () => {
@@ -156,6 +176,23 @@ describe('同梱の入口の面の表', () => {
     expect(s?.declaredBy).toBeUndefined();
     expect(s?.outcomes).toEqual(['privesc', 'exfil']);
     expect(s?.canonicalIds).toEqual(['login-credential-guessing', 'api-bulk-data-harvesting']);
+  });
+
+  it.each([
+    ['machineReadableDescription', 'machine-readable-api-description-exposure'],
+    ['responseOracle', 'response-discrepancy-enumeration'],
+  ])('%s: declaredBy を持たず、届き得る先は recon だけ', (id, canonicalId) => {
+    const s = BUNDLED_ENTRY_SURFACES.find((x) => x.id === id);
+    expect(s?.declaredBy).toBeUndefined();
+    expect(s?.outcomes).toEqual(['recon']);
+    expect(s?.canonicalIds).toEqual([canonicalId]);
+  });
+
+  it('exposedNonProduction: declaredBy を持たず（ルール側が区画の環境の明示で絞る）、届き得る先は privesc・exfil', () => {
+    const s = BUNDLED_ENTRY_SURFACES.find((x) => x.id === 'exposedNonProduction');
+    expect(s?.declaredBy).toBeUndefined();
+    expect(s?.outcomes).toEqual(['privesc', 'exfil']);
+    expect(s?.canonicalIds).toEqual(['exposed-nonproduction-environment']);
   });
 });
 

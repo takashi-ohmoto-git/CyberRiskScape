@@ -52,6 +52,9 @@
 #   - MITRE CWE（CWE-362 / CWE-367 / CWE-1287 / CWE-235 / CWE-20 / CWE-180 / CWE-174 / CWE-176 / CWE-22 /
 #     CWE-306 / CWE-489 / CWE-1188）、OWASP Web Security Testing Guide（WSTG-BUSL-05 / WSTG-INPV-04 /
 #     WSTG-ATHZ-01 / WSTG-CONF-05）、OWASP Input Validation Cheat Sheet（入口の高価値の面の 4 ルール、2026-11-28）
+#   - MITRE CWE（CWE-497 / CWE-540 / CWE-203 / CWE-204 / CWE-208）、OWASP GraphQL / Authentication /
+#     Forgot Password Cheat Sheet、ATT&CK T1594・T1589（機械が読める説明書の露出・応答の違いによる存在の確認、2026-11-28）
+#   - OWASP Automated Threats to Web Applications（OAT-019 Account Creation）（自己登録で認証の後ろへ届くルール、2026-11-28）
 #   - MITRE ATT&CK (Enterprise) v20.0（2026-10-24 に既存ルールの references へ対応づけ。技術 ID と正式名のみ
 #     出典つきで参照し本文は転載しない）:
 #     T1190 "Exploit Public-Facing Application"、T1078 "Valid Accounts"、
@@ -222,6 +225,20 @@
 #     境界機器の既知脆弱性・既定の資格情報（network-edge-device-exploitation、境界機器への線）、公開ディレクトリのファイル
 #     （web-public-dir-sensitive-file-exposure）とは、製品・フレームワークが既定で持つルートが認証の設定から漏れる点で
 #     問いが違う。境界機器（VPN_GATEWAY 等）は network-edge-device-exploitation と同じカードを重ねないため対象にしない。
+#
+#   2026-11-28 追加（入口の高価値の面の続き。2 つとも canonicalId は新設で、粒度は仮置き）:
+#   - 機械が読める説明書の露出（api-machine-readable-description-exposure-001、canonicalId:
+#     machine-readable-api-description-exposure）。API の棚卸し不備（api-improper-inventory）は API_SPEC 型に当て、
+#     仕様書と稼働中の API の乖離（古い版・未登録の API の残存）を問う。本ルールは稼働中の入口そのものが説明書
+#     （OpenAPI の定義・GraphQL のイントロスペクション・ソースマップ・ルート一覧）を配っていることを問い、対象の型も
+#     対策も違うため別。エラー応答の内部情報（api-error-information-disclosure）は失敗時の応答、公開ディレクトリの
+#     ファイル（web-public-dir-sensitive-file-exposure）は置き忘れた設定・バックアップで別。ソースマップに埋め込んだ
+#     秘密情報は api-mobile-embedded-client-secret が扱い、本ルールは入口・引数・内部向けの操作の一覧の側を扱う。
+#   - 応答の違いによる存在の確認（api-response-discrepancy-enumeration-001、canonicalId: response-discrepancy-enumeration）。
+#     認証の入口への推測攻撃（login-credential-guessing）は回数の制限（hasRateLimit）の欠如で発火し、推測でログインする
+#     ことを問う。本ルールは識別子（利用者・メールアドレス・注文番号・クーポン等）の有無が応答の本文・状態コード・
+#     応答時間の違いから分かることを問い、回数の制限があっても分散した少数の試行で成り立つ。対策（応答をそろえる）も
+#     違うため別。大量取得の上限（api-bulk-data-harvesting）は取得できるデータの量の問いで別。
 #
 # mitigation は 3 段階成熟度（[Foundation] / [Enterprise] / [Advanced]）をインライン markup で示す。
 # description は Can/Cannot ペアと blast radius を意識して記述する。
@@ -1351,3 +1368,169 @@ rules:
         url: "https://attack.mitre.org/techniques/T1595/003/"
       # アプリ全体の認証の欠如は web-missing-authentication、管理面（SSH / RDP / 管理画面）の露出は
       # web-remote-management-exposure、境界機器の既知脆弱性は network-edge-device-exploitation が扱う（別 canonicalId）。
+
+  # ── 2026-11-28 追加：入口の高価値の面（設計メモ §14）の続き ──────────────────
+  # 機械が読める説明書の露出・応答の違いによる存在の確認の 2 つ。canonicalId は新設（粒度は仮置き）。
+
+  # ── FRONT_END_SERVER / BACKEND_API / GATEWAY: 機械が読める API の説明書の露出 ─────────
+  - id: api-machine-readable-description-exposure-001
+    canonicalId: machine-readable-api-description-exposure
+    framework: STRIDE
+    category: "Information Disclosure"
+    name: "機械が読める API の説明書の露出（公開された OpenAPI 定義・GraphQL のイントロスペクション・ソースマップ・ルート一覧）"
+    severity: Medium
+    description: "{{nodeName}} が、OpenAPI（Swagger）の定義ファイルや API の説明画面、GraphQL のイントロスペクション（スキーマの問い合わせ）、本番に配信されたままの JavaScript のソースマップ、フレームワークが出すルートの一覧を、要求すれば誰にでも返す状態にしている場合、攻撃者はよく知られたパス（/swagger.json・/openapi.json・/graphql 等）を試すだけで、入口の一覧・各操作の引数とその型・認証の方式・画面からは呼ばれない内部向けや管理用の操作を、機械が読める形でまとめて手に入れられる（Can）。手に入れた一覧は、認可の確認が抜けた操作の探索、一括代入や型の混同を試す引数の組み立て、旧版や管理用の操作への到達にそのまま使われ、AI エージェントを使う攻撃者は説明書を読み込ませるだけで次の試行を自動で組み立てられる。説明書そのものはデータを漏らさず侵害でもないが、偵察の手間を大きく省かせる。一方、本番の入口では説明書の配信・イントロスペクション・ソースマップの配信・ルート一覧を無効にするか、利用者向けに公開する説明書を公開する操作だけに絞って別の場所で配り、内部向け・管理用の操作を含む説明書には認証を掛けていれば、攻撃者は入口を一つずつ推測するしかなくなる（Cannot）。blast radius は説明書に載っている {{nodeName}} の全操作で、特に画面からは見えない内部向け・管理用の操作が攻撃の候補に加わる。"
+    mitigation: "[Foundation] 本番の入口で、OpenAPI（Swagger）の定義と説明画面の自動公開、GraphQL のイントロスペクションと開発用の画面（GraphiQL 等）、ソースマップの配信、フレームワークのルート一覧・デバッグ用の画面を無効にする。外部の開発者向けに説明書を公開する場合は、公開する操作だけを載せた説明書を別に作り、内部向け・管理用の操作を含めない。 [Enterprise] 説明書の配信を開発・検証の環境と認証済みの利用者に限り、ビルドの設定でソースマップを配信物から外す（エラー追跡のサービスへは別の経路で送る）。外部から、よく知られた説明書・イントロスペクション・ソースマップのパスに認証なしで答えないことを、構成を変えるたびと定期の診断で確かめる。 [Advanced] GraphQL は事前に登録した問い合わせだけを受け付け（許可リスト）、任意の問い合わせによるスキーマの探索をできなくする。説明書のパスへの外部からの要求を検知し、送信元を記録・遮断する。"
+    appliesTo:
+      kind: node
+      anyOf:
+        - nodeType: FRONT_END_SERVER
+        - nodeType: BACKEND_API
+        - nodeType: GATEWAY
+      # 要求を受けるとき発火する。説明書を配っているかは図から決まらないため、大方針（未入力＝悪い値）どおり出す。
+      connection:
+        direction: inbound
+      conditions:
+        # Global IP 無しと明示したとき（未入力は Global IP 有りとして扱う）は、外から直接は取れないため下げる。
+        - when:
+            attackSurface:
+              hasGlobalIp: false
+          severity: Low
+    complianceRefs:
+      - standard: nist-csf-2.0
+        ref: "PR.PS-01"
+    references:
+      - title: "MITRE CWE-497: Exposure of Sensitive System Information to an Unauthorized Control Sphere"
+        url: "https://cwe.mitre.org/data/definitions/497.html"
+      - title: "MITRE CWE-540: Inclusion of Sensitive Information in Source Code（配信されたソースマップ）"
+        url: "https://cwe.mitre.org/data/definitions/540.html"
+      - title: "OWASP Cheat Sheet Series - GraphQL Cheat Sheet（イントロスペクションと開発用の画面の無効化）"
+        url: "https://cheatsheetseries.owasp.org/cheatsheets/GraphQL_Cheat_Sheet.html"
+      - title: "OWASP API Security Top 10 2023 - API8:2023 Security Misconfiguration（不要な機能の有効化）"
+        url: "https://owasp.org/API-Security/editions/2023/en/0xa8-security-misconfiguration/"
+      - title: "MITRE ATT&CK T1594 - Search Victim-Owned Websites（公開された説明書からの入口の把握）"
+        url: "https://attack.mitre.org/techniques/T1594/"
+      - title: "MITRE ATT&CK T1595.003 - Active Scanning: Wordlist Scanning（よく知られた説明書のパスの探索）"
+        url: "https://attack.mitre.org/techniques/T1595/003/"
+      # 仕様書と稼働中の API の乖離は api-improper-inventory（API_SPEC 型）、失敗時の応答の内部情報は
+      # api-error-information-disclosure、ソースマップに埋め込んだ秘密情報は api-mobile-embedded-client-secret が扱う（別 canonicalId）。
+
+  # ── FRONT_END_SERVER / BACKEND_API: 応答の違いによる識別子の存在の確認 ─────────────
+  - id: api-response-discrepancy-enumeration-001
+    canonicalId: response-discrepancy-enumeration
+    framework: STRIDE
+    category: "Information Disclosure"
+    name: "応答の違いによる識別子の存在の確認（利用者・メールアドレス・注文番号・クーポンの列挙）"
+    severity: Medium
+    description: "{{nodeName}} が、ログイン・新規登録・パスワード再設定・注文や予約の照会・クーポンや招待コードの入力のように識別子を受け取る処理で、その識別子が「ある」場合と「無い」場合に、応答の本文（「登録されていません」等）・状態コード（200 と 404 等）・応答の大きさ・応答時間（ある場合だけパスワードの照合や外部への問い合わせをして遅くなる等）の違いを返している場合、攻撃者は候補を順に送るだけで、どのメールアドレスが会員か、どの注文番号・予約番号が実在するか、どのクーポンや招待コードが有効かを外から確かめられる（Can）。1 件の確認は 1 回の要求で済むため、回数の制限や Bot 対策があっても、多数の送信元に分けた少数の試行で列挙は進む（回数の制限の欠如による総当たりとはこの点が違う）。確かめた一覧は、リスト型攻撃やパスワードスプレーの対象の絞り込み、会員であることを前提にしたフィッシング、実在する注文番号を使った照会や不正な使用に使われ、会員であること自体が利用者の知られたくない情報になるサービスもある。一方、識別子の有無にかかわらず同じ本文・同じ状態コード・同じ大きさの応答を返し（「登録されていれば案内を送りました」等）、無い場合にも同じ処理時間をかけ、照会には識別子だけでなく本人だけが知る情報やログインを要求していれば、外から有無を区別できない（Cannot）。blast radius は {{nodeName}} が扱う識別子の全件で、確かめた会員・注文・コードが次の段の攻撃の対象になる。"
+    mitigation: "[Foundation] ログイン・新規登録・パスワード再設定・照会・コードの入力の各処理で、識別子の有無にかかわらず応答の本文・状態コード・応答の大きさをそろえる（「登録されていれば案内を送りました」の形にし、結果はメールなど本人だけが受け取れる経路で伝える）。識別子が無い場合も同じ処理（ダミーのパスワード照合等）を行い、応答時間の差を小さくする。注文・予約の照会は番号だけで答えず、ログインか本人だけが知る情報を合わせて求める。 [Enterprise] 注文番号・予約番号・招待コードを推測できない長さの乱数にする。同じ送信元・同じ端末から多数の異なる識別子が試されるパターンや、識別子を受け取る処理への失敗の集中を検知して、追加の確認（CAPTCHA 等）を出す。応答の本文・状態コード・応答時間が識別子の有無で変わらないことを試験の項目に入れる。 [Advanced] 識別子を受け取る処理を、端末・振る舞いにもとづくリスク判定の背後に置き、機械的な列挙の兆候で応答を一律にする。新規登録はメールの確認が済むまでアカウントの有無を画面に出さない流れにする。"
+    appliesTo:
+      kind: node
+      anyOf:
+        - nodeType: FRONT_END_SERVER
+        - nodeType: BACKEND_API
+      # 要求を受けるとき発火する。識別子を受け取る処理の有無は図から決まらないため、大方針（未入力＝悪い値）どおり出す。
+      # 回数の制限（hasRateLimit）は条件にしない（制限があっても分散した少数の試行で成り立つため）。
+      connection:
+        direction: inbound
+      conditions:
+        # Global IP 無しと明示したとき（未入力は Global IP 有りとして扱う）は、外から直接は試せないため下げる。
+        - when:
+            attackSurface:
+              hasGlobalIp: false
+          severity: Low
+    complianceRefs:
+      - standard: nist-csf-2.0
+        ref: "PR.PS-06"
+    references:
+      - title: "MITRE CWE-204: Observable Response Discrepancy"
+        url: "https://cwe.mitre.org/data/definitions/204.html"
+      - title: "MITRE CWE-208: Observable Timing Discrepancy"
+        url: "https://cwe.mitre.org/data/definitions/208.html"
+      - title: "MITRE CWE-203: Observable Discrepancy"
+        url: "https://cwe.mitre.org/data/definitions/203.html"
+      - title: "OWASP Cheat Sheet Series - Authentication Cheat Sheet（認証とエラーメッセージ・応答時間の差）"
+        url: "https://cheatsheetseries.owasp.org/cheatsheets/Authentication_Cheat_Sheet.html"
+      - title: "OWASP Cheat Sheet Series - Forgot Password Cheat Sheet（アカウントの有無によらずそろえた応答）"
+        url: "https://cheatsheetseries.owasp.org/cheatsheets/Forgot_Password_Cheat_Sheet.html"
+      - title: "MITRE ATT&CK T1589 - Gather Victim Identity Information（認証の応答からの有効な利用者名の把握）"
+        url: "https://attack.mitre.org/techniques/T1589/"
+      # 推測によるログイン（回数の制限の欠如）は login-credential-guessing、取得できるデータの量の上限は
+      # api-bulk-data-harvesting が扱う（別 canonicalId）。
+
+  # ── FRONT_END_SERVER / BACKEND_API: 自己登録で認証の後ろの面へ届く（明示宣言時のみ）─────
+  - id: api-self-registration-authenticated-surface-001
+    canonicalId: self-registration-authenticated-access
+    framework: STRIDE
+    category: "Elevation of Privilege"
+    name: "誰でも自分でアカウントを作れる入口で、攻撃者が一般の利用者として認証の後ろの面に届く（自己登録）"
+    severity: Medium
+    description: "{{nodeName}} は、誰でも自分でアカウントを作れる（自己登録できる）入口を持つ。この場合、攻撃者は盗んだ資格情報も推測も要らず、正規の手順で登録するだけで一般の利用者として認証を通り、認証の後ろにある面（オブジェクト単位の認可・一括代入・機能単位の認可・利用者向けの API の全操作）に届く（Can）。「認証がある」ことは外部の攻撃者を止める前提にならず、認証済みの要求を信頼して認可の確認を省いた処理は、そのまま攻撃の対象になる。登録を自動化すれば使い捨てのアカウントを量産できるため、利用者ごとの回数の制限や、不正を見つけたアカウントの停止も、別のアカウントへ切り替えるだけで回避されやすい。一方、登録しただけで他人のデータや管理機能に届くわけではない。その先へ進むには、オブジェクト単位・機能単位の認可の不備など別の弱点が要り、各操作で「その利用者がその対象を扱ってよいか」を確かめていれば、登録したアカウントで届くのは自分のデータと一般の利用者に許した操作だけにとどまる（Cannot）。登録時にメール・電話の所有の確認と Bot 対策を置き、登録直後のアカウントの権限と回数を絞っていれば、アカウントの量産と切り替えによる回避も難しくなる。それ自体は侵害ではなく、認証の後ろの面への到達を許す前提である。認証の後ろの面そのもの（オブジェクト単位の認可は api-object-level-authorization、機能単位の認可は api-function-level-authorization）とは、到達の前提か弱点そのものかで分けている。blast radius は {{nodeName}} が一般の利用者に開いている全操作で、認可の不備があればその先のデータと機能まで広がる。"
+    mitigation: "[Foundation] 認可を「認証済み＝信頼できる」前提で設計せず、各操作でその利用者がその対象・機能を扱ってよいかをサーバー側で確かめる。登録時にメールアドレス・電話番号の所有を確かめ、Bot 対策（CAPTCHA 等）を置く。業務上できるものは、自己登録をやめて招待制・承認制に切り替える。 [Enterprise] 登録直後のアカウントの権限と回数（作成できる件数・呼び出しの回数・使える機能）を絞り、利用の実績や本人確認に応じて広げる。回数の制限を利用者ごとだけでなく端末・送信元・支払い手段など登録をまたぐ単位でも掛ける。短時間の大量登録や、使い捨てのメールアドレスのドメインからの登録を検知する。 [Advanced] 端末・振る舞いにもとづくリスク判定を登録の時点から行い、量産されたアカウントのつながり（同じ端末・同じ支払い手段・同じ操作のパターン）をまとめて停止できるようにする。一般の利用者の権限で届く操作の一覧を作り、認可の確認を試験の項目に入れる。"
+    appliesTo:
+      kind: node
+      anyOf:
+        - nodeType: FRONT_END_SERVER
+        - nodeType: BACKEND_API
+        # 運用状況の inputFeatures を持つ残りの型も含める（Yes と明示したときだけ出るため過検知にならず、
+        # 入力しても効かない型を作らない。ゲートウェイの開発者ポータルの自己登録による API キーの発行等）。
+        - nodeType: GATEWAY
+        - nodeType: ADMIN_CONSOLE
+        - nodeType: API_CONTROL_PLANE
+      # 要求を受ける線があるときだけ（攻撃者が登録して利用者として呼び出す前提）。
+      connection:
+        direction: inbound
+      # 「できる（Yes）」と入力したときだけ発火する（未入力では出さない。2026-11-28 ユーザー承認の例外）。
+      posture:
+        selfRegistration: [Yes]
+      conditions:
+        # Global IP 無しと明示したとき（未入力は Global IP 有りとして扱う）は、外から直接は登録できないため下げる。
+        - when:
+            attackSurface:
+              hasGlobalIp: false
+          severity: Low
+    complianceRefs:
+      - standard: nist-csf-2.0
+        ref: "PR.AA-05"
+    references:
+      - title: "OWASP Automated Threats to Web Applications（OAT-019 Account Creation：アカウントの大量作成）"
+        url: "https://owasp.org/www-project-automated-threats-to-web-applications/"
+      # IDENTITY_PROVIDER は運用状況の inputFeatures を持たず入力の欄が出ないため対象にしない。
+      # 外部のソーシャル ID の受け入れの保証の低さは social-idp-assurance-gap、機微な業務フローを多数の
+      # アカウントで使い尽くすことは sensitive-business-flow-automation が扱う（別 canonicalId）。
+
+  # ── FRONT_END_SERVER / BACKEND_API / GATEWAY: 外から届く検証環境（明示宣言時のみ）─────────
+  - id: api-exposed-nonproduction-environment-001
+    canonicalId: exposed-nonproduction-environment
+    framework: STRIDE
+    category: "Elevation of Privilege"
+    name: "外から届く検証環境（本番と同じ API・コードを持つ開発・ステージングの環境がインターネットから届く）"
+    severity: High
+    description: "{{nodeName}} は開発またはステージング（検証）の区画にあり、インターネットから要求を受けられる。検証の環境は本番と同じ API・同じコードを持つ一方で、認証の設定（テスト用のアカウント・共通のパスワード・無効にした MFA）、WAF、回数の制限、監視・アラートが本番より弱いことが多く、デバッグの機能や詳しいエラー表示も有効なまま残りやすい。攻撃者は検証の環境で、本番と同じ弱点を検知されずに安全に探して悪用の手順を固められ、さらに検証の環境に残っている本番由来のデータの複製や、本番と共有している資格情報・接続先（同じ API キー・同じデータベース・同じ外部サービスのアカウント）に届き得る（Can）。一方、検証の環境に届いただけで本番に入れるわけではない。本番へ進むには、本番と共有している資格情報、本番へのネットワークの経路、本番のデータの複製のいずれかが要り、検証の環境の資格情報・接続先・データを本番と分け、テスト用のデータだけを置いていれば、検証の環境の侵害は検証の環境にとどまる（Cannot）。検証の環境への到達を社内・VPN・許可した送信元に限り、認証を掛けていれば、外からは届かない。blast radius は {{nodeName}} の検証の環境と、そこから共有された資格情報・接続先・データの複製を通じて届く本番の資源。"
+    mitigation: "[Foundation] 開発・ステージングの環境をインターネットから直接届かないようにし、社内のネットワーク・VPN・許可した送信元からだけ使えるようにする。外から使う必要がある場合は、環境全体の前に認証（SSO 等）を置く。本番と資格情報・API キー・データベース・外部サービスのアカウントを共有しない。検証の環境に本番のデータを複製せず、テスト用のデータかマスキングしたデータを使う。 [Enterprise] 検証の環境を本番と別のアカウント・サブスクリプション・ネットワークに置き、本番への経路を持たせない。検証の環境の公開状態（Global IP・DNS の登録・前段の振り分け）を棚卸しし、使わなくなった環境を停止する。本番のデータを使う必要がある場合は、承認と記録を付け、本番と同じ水準の保護（認証・WAF・監視）を掛ける。 [Advanced] 検証の環境のアクセスログと認証のログを本番と同じ監視に送り、外部からの探索や認証の失敗を検知する。外部から届く検証の環境が無いことを、外部攻撃面の診断で定期的に確かめる。"
+    appliesTo:
+      kind: node
+      anyOf:
+        - nodeType: FRONT_END_SERVER
+        - nodeType: BACKEND_API
+        - nodeType: GATEWAY
+      # 区画の環境を Development／Staging と入力したときだけ発火する（未入力では出さない。2026-11-28 ユーザー承認の例外）。
+      segment:
+        environment: [Development, Staging]
+      # 「外から届く」がこの脅威の前提のため、Global IP 無しと明示したら出さない（未入力は有り＝大方針どおり発火）。
+      attackSurface:
+        hasGlobalIp: true
+      # 要求を受ける線があるときだけ（攻撃者が外から検証の環境を呼び出す前提）。
+      connection:
+        direction: inbound
+    complianceRefs:
+      - standard: nist-csf-2.0
+        ref: "PR.IR-01"
+    references:
+      - title: "OWASP API Security Top 10 2023 - API9:2023 Improper Inventory Management（外から届く非本番の API と本番のデータの使用）"
+        url: "https://owasp.org/API-Security/editions/2023/en/0xa9-improper-inventory-management/"
+      - title: "NIST SP 800-53 Rev.5 - Security and Privacy Controls for Information Systems and Organizations（SA-3(1) Manage Preproduction Environment / SA-3(2) Use of Live or Operational Data / CM-4(1) Separate Test Environments）"
+        url: "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+      # 稼働中の API と仕様書の乖離（古い版・未登録の API）は api-improper-inventory（API_SPEC 型）、開発と本番での
+      # NHI の共用は nhi-environment-isolation、本番のデータと開発・CI の管理境界の同居は shared-management-scope-dev-prod、
+      # 本番に残ったデバッグ用のルートは pre-auth-builtin-route が扱う（別 canonicalId）。

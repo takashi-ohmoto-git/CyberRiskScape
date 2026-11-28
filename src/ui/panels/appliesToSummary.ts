@@ -104,6 +104,7 @@ const FIELD_LABEL_KEYS: Record<string, TranslationKey> = {
   fileUpload: 'panels.posture.field.fileUpload',
   deserializesInput: 'panels.posture.field.deserializesInput',
   preAuthBuiltinRoutes: 'panels.posture.field.preAuthBuiltinRoutes',
+  selfRegistration: 'panels.posture.field.selfRegistration',
   dataNecessity: 'panels.posture.field.dataNecessity',
   recordVolume: 'panels.posture.field.recordVolume',
 };
