@@ -113,6 +113,12 @@
 #     （2026-11-06 追加。IdP のログイン画面への推測攻撃）。
 #     https://cheatsheetseries.owasp.org/cheatsheets/Credential_Stuffing_Prevention_Cheat_Sheet.html
 #     https://attack.mitre.org/techniques/T1110/
+#   - OWASP Application Security Verification Standard (ASVS) 4.0.3 V4.1.2・MITRE CWE-639 "Authorization Bypass
+#     Through User-Controlled Key"・Amazon Cognito Developer Guide "Working with user attributes"
+#     （2026-12-08 追加。利用者が書き換えられる属性を本人特定・認可の鍵に使う）。
+#     https://github.com/OWASP/ASVS/blob/v4.0.3/4.0/en/0x12-V4-Access-Control.md
+#     https://cwe.mitre.org/data/definitions/639.html
+#     https://docs.aws.amazon.com/cognito/latest/developerguide/user-pool-settings-attributes.html
 #   本文は逐語転載せず日本語要約のみ。
 #
 #   SPDX-License-Identifier: Apache-2.0
@@ -504,6 +510,41 @@ rules:
         url: "https://attack.mitre.org/techniques/T1110/004/"
       - title: "MITRE ATT&CK T1110.001 - Brute Force: Password Guessing"
         url: "https://attack.mitre.org/techniques/T1110/001/"
+
+  # ── IDENTITY_PROVIDER: 利用者が書き換えられる属性を本人特定・認可の鍵に使う（intrinsic）────
+  # 運用状況 userAttributeWrite が Open・Unknown（未入力）で発火し、Restricted の宣言で消える（大方針：未入力＝悪い値と同じ）。
+  # 受け側の照合の不備（api-object-level-authorization）・トークンの検証の不備（idp-relying-party-validation-gap）とは別：
+  # 受け側が署名を検証し、トークンの値と要求を正しく照合していても、照合元の値が書き換えられていれば成立する。
+  # 同期の線での属性注入は directory-sync-object-tampering（directory_sync の線だけ）。
+  - id: identity-idp-user-writable-identity-attribute-001
+    canonicalId: user-writable-identity-attribute
+    framework: STRIDE
+    category: "Spoofing"
+    name: "利用者が自分で書き換えられる属性を、受け側が本人特定・認可の鍵に使う（属性の書き換えによるなりすまし）"
+    severity: High
+    description: "{{nodeName}} が発行するトークンには、利用者の属性（社内の利用者番号・会員番号・テナント ID・所属・役割・メールアドレス等）が載り、受け側のアプリや API はその値を「この利用者は誰か・何を扱ってよいか」の鍵に使う。この属性を利用者が自分で書き換えられる設定になっている場合、正規にログインした利用者は、自分の属性を他人の番号や上位の役割に書き換えてからトークンを取り直すだけで、他人として、または本来持たない権限で受け側に受け入れられる（Can）。書き換えはアプリの画面を通す必要が無く、利用者は自分のトークンを使って {{nodeName}} の属性更新の API を直接呼べるため、画面に変更の入力欄が無いことは対策にならない。トークンは {{nodeName}} が正規に署名した本物で、受け側が署名・発行元・宛先・期限を正しく検証し、トークンの値と要求の ID を照合していても通る。総当たり・トークンの偽造や盗用の痕跡も残らないため、受け側のログからは正規の利用に見える。IdP の製品によっては、属性ごとの書き込みの許可を指定しない限り、追加した独自の属性を含むすべての属性を利用者が書き換えられる。一方、本人特定には {{nodeName}} が発行する変更できない識別子（sub 等）を使い、認可に使う属性は利用者が書き換えられない設定（属性ごとの書き込みの許可から外す・変更不可にする・管理者の操作でだけ変える）にしていれば、利用者が自分の属性を変えても受け側の判定は変わらない（Cannot）。blast radius は、その属性を鍵にしている受け側の全サービスで、書き換えた先の利用者・テナント・役割が扱える全データと全操作。属性は {{nodeName}} に接続するすべてのアプリで共有されるため、1 つのアプリの設定が緩いだけで全アプリに及ぶ。"
+    mitigation: "[Foundation] 受け側が本人特定・認可に使っている属性を一覧にし、それらを利用者が書き換えられない設定にする（アプリごとの属性の書き込みの許可から外す・変更不可の属性にする・値の設定は管理者の操作か登録時の処理だけにする）。本人特定には IdP が発行する変更できない識別子（sub 等）を使い、メールアドレス・電話番号のように利用者が変えられる値や、検証前の値を鍵にしない。IdP に接続するすべてのアプリの設定を確かめる（1 つでも書き込めれば成立する）。 [Enterprise] 認可に使う値は、利用者の属性ではなく受け側のサーバーが管理するデータ（変更できない識別子から引く対応表）に持つ。属性の更新の操作を監査ログに記録して SIEM に送り、認可に使う属性の変更・短時間の多数の変更・変更の直後のトークンの取り直しを検知する。属性を足すとき・アプリを接続するときに、書き込みの許可を確かめる手順を変更管理に入れる。 [Advanced] IdP の設定をコードで管理し、認可に使う属性が書き込み可能になる変更を CI で拒否する。一般の利用者の権限で自分の属性を書き換えて他人として受け入れられないかを、認可の試験の項目に入れて定期的に実行する。"
+    appliesTo:
+      kind: node
+      nodeType: IDENTITY_PROVIDER
+      # 属性の書き込みの許可は IdP の設定の性質で、図に何が繋がっているかに依存しない内在リスク。
+      # IdP を 1 箱で描く粗い図でも出す（受け側を authProviderId の参照だけで表した図を含む）。
+      connection:
+        required: false
+      posture:
+        userAttributeWrite: [Open, Unknown]
+    complianceRefs:
+      - standard: nist-csf-2.0
+        ref: "PR.AA-05"
+      - standard: nist-csf-2.0
+        ref: "PR.AA-01"
+    references:
+      - title: "OWASP Application Security Verification Standard 4.0.3 - V4.1.2（アクセス制御に使う利用者・データの属性を、利用者が操作できないこと）"
+        url: "https://github.com/OWASP/ASVS/blob/v4.0.3/4.0/en/0x12-V4-Access-Control.md"
+      - title: "CWE-639: Authorization Bypass Through User-Controlled Key"
+        url: "https://cwe.mitre.org/data/definitions/639.html"
+      - title: "Amazon Cognito Developer Guide - Working with user attributes（属性ごとの書き込みの許可。認可の判断に使う属性は書き込みの許可から外す・本人の識別には sub を使う）"
+        url: "https://docs.aws.amazon.com/cognito/latest/developerguide/user-pool-settings-attributes.html"
 
   # ── IDENTITY_PROVIDER(Hybrid): オンプレ ⇄ クラウドの信頼結合（intrinsic）────
   - id: identity-hybrid-idp-onprem-cloud-coupling-001

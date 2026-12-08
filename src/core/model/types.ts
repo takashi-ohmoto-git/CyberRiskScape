@@ -286,6 +286,11 @@ export const POSTURE_FIELD_VALUES = {
    * 未入力は数えない（明示宣言時のみ。2026-11-28 ユーザー承認の例外）。
    */
   selfRegistration: ['Yes', 'No'],
+  /**
+   * IdP：利用者が自分のプロフィール属性（本人特定・認可に使う属性を含む）を自分で書き換えられるか。
+   * Restricted＝本人特定・認可に使う属性は利用者が書き換えられない／Open＝書き換えられる。
+   */
+  userAttributeWrite: ['Restricted', 'Open'],
   dataPermission: ['Enforced', 'None'],
   /** データ資産の保有の必要性 */
   dataNecessity: ['Required', 'UnderReview', 'NotRequired'],
@@ -319,6 +324,7 @@ export const POSTURE_GROUPS = [
   'businessFlow',
   'dataPermission',
   'inputFeatures',
+  'identityAttribute',
 ] as const;
 export type PostureGroup = (typeof POSTURE_GROUPS)[number];
 
@@ -342,6 +348,7 @@ export const POSTURE_GROUP_FIELDS: Readonly<Record<PostureGroup, readonly Postur
   businessFlow: ['sensitiveBusinessFlow', 'businessFlowProtection'],
   dataPermission: ['dataPermission'],
   inputFeatures: ['fileUpload', 'deserializesInput', 'preAuthBuiltinRoutes', 'selfRegistration'],
+  identityAttribute: ['userAttributeWrite'],
 };
 
 /** 運用状況。すべて optional。未設定は `Unknown`＝対策なしとして脅威を評価する。 */
@@ -377,6 +384,7 @@ export interface NodePosture {
   meteredCallLimit?: (typeof POSTURE_FIELD_VALUES.meteredCallLimit)[number];
   sensitiveBusinessFlow?: (typeof POSTURE_FIELD_VALUES.sensitiveBusinessFlow)[number];
   businessFlowProtection?: (typeof POSTURE_FIELD_VALUES.businessFlowProtection)[number];
+  userAttributeWrite?: (typeof POSTURE_FIELD_VALUES.userAttributeWrite)[number];
   dataPermission?: (typeof POSTURE_FIELD_VALUES.dataPermission)[number];
   fileUpload?: (typeof POSTURE_FIELD_VALUES.fileUpload)[number];
   deserializesInput?: (typeof POSTURE_FIELD_VALUES.deserializesInput)[number];

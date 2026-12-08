@@ -88,7 +88,8 @@ verbatim.
 
    Referenced by: data/threat-library/api-platform.yaml,
                   data/threat-library/network-infra.yaml,
-                  data/threat-library/zero-trust-access.yaml
+                  data/threat-library/zero-trust-access.yaml,
+                  data/threat-library/identity.yaml
 
    MITRE D3FEND
    https://d3fend.mitre.org/
@@ -332,13 +333,15 @@ verbatim.
     OS Command Injection Defense, Logging, Error Handling, Input Validation, GraphQL, Authentication,
     Forgot Password), OWASP Top 10 2021, OWASP
     Automated Threats to Web Applications, OWASP Mobile Application Security
-    Verification Standard (MASVS), OWASP Web Security Testing Guide (WSTG) v4.2
+    Verification Standard (MASVS), OWASP Web Security Testing Guide (WSTG) v4.2,
+    OWASP Application Security Verification Standard (ASVS) 4.0.3
    https://owasp.org/API-Security/ ,
    https://owasp.org/www-project-top-10-ci-cd-security-risks/ ,
    https://owasp.org/www-project-non-human-identities-top-10/ ,
    https://cheatsheetseries.owasp.org/ , https://owasp.org/Top10/ ,
    https://owasp.org/www-project-automated-threats-to-web-applications/ ,
-   https://mas.owasp.org/ , https://owasp.org/www-project-web-security-testing-guide/
+   https://mas.owasp.org/ , https://owasp.org/www-project-web-security-testing-guide/ ,
+   https://owasp.org/www-project-application-security-verification-standard/
    Referenced by category name, risk ID and URL with a short Japanese summary
    only; no text is reproduced verbatim. See each project page for its license
    terms.
@@ -349,6 +352,7 @@ verbatim.
                   data/threat-library/web-form.yaml,
                   data/threat-library/payment-page.yaml,
                   data/threat-library/network-infra.yaml,
+                  data/threat-library/identity.yaml,
                   data/test-templates/postman.yaml
 
 --------------------------------------------------------------------------------
@@ -474,6 +478,8 @@ verbatim.
      reference — permission names only); Microsoft Support, "KB5005413:
      Mitigating NTLM Relay Attacks on Active Directory Certificate Services
      (AD CS)"
+   - Amazon Web Services — Amazon Cognito Developer Guide, "Working with user
+     attributes"
    https://docs.aws.amazon.com/ , https://learn.microsoft.com/ ,
    https://cloud.google.com/ , https://istio.io/
    © The respective owners. Referenced by title and URL with a short Japanese

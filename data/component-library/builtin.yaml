@@ -206,7 +206,7 @@ components:
     shape: rounded
     color: "bg-fuchsia-600"
     description: "アイデンティティプロバイダ（IdP）。SSO・フェデレーション・トークン発行を担う認証認可の中核。Zero Trust ではポリシー判断の起点となる。"
-    posture: [log, accountReview]
+    posture: [log, accountReview, identityAttribute]
 
   - id: DIRECTORY
     label: "ディレクトリ"

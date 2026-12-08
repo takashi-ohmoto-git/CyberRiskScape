@@ -100,6 +100,7 @@ const FIELD_LABEL_KEYS: Record<string, TranslationKey> = {
   meteredCallLimit: 'panels.posture.field.meteredCallLimit',
   sensitiveBusinessFlow: 'panels.posture.field.sensitiveBusinessFlow',
   businessFlowProtection: 'panels.posture.field.businessFlowProtection',
+  userAttributeWrite: 'panels.posture.field.userAttributeWrite',
   dataPermission: 'panels.posture.field.dataPermission',
   fileUpload: 'panels.posture.field.fileUpload',
   deserializesInput: 'panels.posture.field.deserializesInput',
