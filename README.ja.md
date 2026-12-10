@@ -3,8 +3,8 @@
 **脅威モデリングを中核とした、OSS の Security Context Layer — AI・LLM・エージェントシステム・PQC に対応**
 
 [![License](https://img.shields.io/badge/license-Apache%202.0-blue.svg)](LICENSE)
-[![Threat rules](https://img.shields.io/badge/threat%20rules-310-orange.svg)](data/threat-library)
-[![Tests](https://img.shields.io/badge/tests-2881%20passing-brightgreen.svg)](#開発)
+[![Threat rules](https://img.shields.io/badge/threat%20rules-319-orange.svg)](data/threat-library)
+[![Tests](https://img.shields.io/badge/tests-3161%20passing-brightgreen.svg)](#開発)
 [![Demo](https://img.shields.io/badge/demo-live-blueviolet.svg)](https://takashi-ohmoto-git.github.io/CyberRiskScape/)
 
 [English](README.md) | **日本語**
@@ -50,7 +50,7 @@ node dist-cli/main.js checklist guide/templates/nco-advisory-2026-11-project.ja.
 | 課題 | CyberRiskScape での解決 |
 |---|---|
 | **設計・脅威モデリング** | |
-| 脅威モデリングに専門家と時間がかかり、設計のたびには回せない | 構成図を描くだけで、310 件のルールが構成に応じた脅威を列挙する。テンプレートから始められ、未入力の属性は悪い値と仮定して漏れを防ぐ（[はじめに](guide/getting-started.ja.md)） |
+| 脅威モデリングに専門家と時間がかかり、設計のたびには回せない | 構成図を描くだけで、319 件のルールが構成に応じた脅威を列挙する。テンプレートから始められ、未入力の属性は悪い値と仮定して漏れを防ぐ（[はじめに](guide/getting-started.ja.md)） |
 | AI エージェント・LLM・MCP サーバー・長期メモリのリスクを、従来の手法では洗い出せない | エージェント型 AI を第一級の部品として扱い、OWASP LLM・Agentic・MITRE ATLAS 等にもとづくルールで評価する（[AI 駆動開発](guide/ai-driven-development.ja.md)） |
 | 設計が変わるたびに脅威モデルが古くなり、AI が書くコードの速さに追いつかない | コーディングエージェントが MCP で脅威を問い合わせ・図を更新し、CI が図の差分から新しい脅威を検出して PR を止める（[MCP](guide/mcp-integration.ja.md)・[CI](guide/ci-integration.ja.md)） |
 | AI エージェント型の攻撃者が、どこから入り、何を優先して狙うかが分からない | 図に AI エージェント攻撃者を置くと、侵入できる入口・狙われやすい標的・優先される経路を示し、1 か所の対策で最も多くの経路を切れる場所（チョークポイント）と監視の死角を挙げる。手口は ATT&CK・MITRE F3 のマトリクスで見られる（[攻撃経路分析](guide/attack-paths.ja.md)・[攻撃経路のどこを切るか](guide/agentic-attacker-paths.ja.md)） |
@@ -238,7 +238,7 @@ npm run test:watch   # テスト watch モード
 npx tsc --noEmit     # 型チェック（strict）
 ```
 
-変更後の標準的な検証は `npx tsc --noEmit` とテストの実行です。現在 2,760 件の
+変更後の標準的な検証は `npx tsc --noEmit` とテストの実行です。現在 3,161 件の
 テストが通ります。
 
 ---
@@ -271,7 +271,7 @@ node dist-cli/main.js analyze <project.json> [options]
 | 用途 | サブコマンド |
 |---|---|
 | 構成図を作る | `import-kong`・`import-kongctl`・`import-repo`・`import-conjur`・`import-shodan`・`import-scopesentry` |
-| 製品の結果を取り込む | `import-sarif`・`import-nuclei`・`import-sbom`・`import-prowler`・`import-ocsf`・`import-openapi`・`import-tm7`（移行レポートは `migration-report`）・`import-findings`（SCAP）・`import-security-audit`・`import-pentest`（`convert-strix`・`convert-cyberstrikeai`・`convert-metasploit` で台帳に変換）・`import-aipentest-assets`・`import-metasploit-assets`・`import-business-context`（業務の重要度の表。Celonis の Knowledge Model からは `convert-celonis` で変換） |
+| 製品の結果を取り込む | `import-sarif`・`import-nuclei`・`import-sbom`・`import-prowler`・`import-ocsf`・`import-openapi`・`import-tm7`（移行レポートは `migration-report`）・`import-tml`・`import-findings`（SCAP）・`import-security-audit`・`import-pentest`（`convert-strix`・`convert-cyberstrikeai`・`convert-metasploit` で台帳に変換）・`import-aipentest-assets`・`import-metasploit-assets`・`import-business-context`（業務の重要度の表。Celonis の Knowledge Model からは `convert-celonis` で変換） |
 | 悪用の事実・見込みと優先度 | `import-kev`・`import-epss`・`fill-patch-status`・`findings-priority`（P1〜P4 と CISA SSVC） |
 | 突き合わせ・文脈 | `asm-reconcile`・`export-scope`・`sbom-report`・`context`・`checklist`・`findings-report`・`investigation-report`・`pqc-sbom-report` |
 | 書き出す | `export-requirements`・`export-test-plan`・`export-roe`・`export-detection-requirements`・`export-contractor-paths`・`export-postman`・`export-attack-navigator`・`export-investigation-plan`・`export-spdx`・`export-sbom-ai`・`export-triage-patterns`・`export-event-log`（git の履歴から脅威への対応の経過を、プロセスマイニング用の OCEL 2.0 / CSV のイベントログにする） |

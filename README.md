@@ -3,8 +3,8 @@
 **An open-source Security Context Layer built on threat modeling — for AI, LLM, agentic systems, and post-quantum cryptography**
 
 [![License](https://img.shields.io/badge/license-Apache%202.0-blue.svg)](LICENSE)
-[![Threat rules](https://img.shields.io/badge/threat%20rules-310-orange.svg)](data/threat-library)
-[![Tests](https://img.shields.io/badge/tests-2881%20passing-brightgreen.svg)](#development)
+[![Threat rules](https://img.shields.io/badge/threat%20rules-319-orange.svg)](data/threat-library)
+[![Tests](https://img.shields.io/badge/tests-3161%20passing-brightgreen.svg)](#development)
 [![Demo](https://img.shields.io/badge/demo-live-blueviolet.svg)](https://takashi-ohmoto-git.github.io/CyberRiskScape/)
 
 **English** | [日本語](README.ja.md)
@@ -49,7 +49,7 @@ For the thinking behind it, see [An Introduction to Secure by Design](guide/secu
 For the feature list, see [here](guide/README.md).
 
 > **Interface language.** English and Japanese are both supported — use the JA / EN switch
-> in the top bar, and your choice is remembered. The interface, all 310 threat rules
+> in the top bar, and your choice is remembered. The interface, all 319 threat rules
 > (name, category, description, mitigations) and every component type label are
 > translated. Help is welcome.
 
@@ -60,7 +60,7 @@ For the feature list, see [here](guide/README.md).
 | Problem | How CyberRiskScape solves it |
 |---|---|
 | **Design and threat modeling** | |
-| Threat modeling needs experts and time, so it cannot be run for every design change | Draw the architecture, and 310 rules list the threats that fit it. Start from templates; unset attributes are assumed to be the bad value so nothing is missed ([Getting Started](guide/getting-started.md)) |
+| Threat modeling needs experts and time, so it cannot be run for every design change | Draw the architecture, and 319 rules list the threats that fit it. Start from templates; unset attributes are assumed to be the bad value so nothing is missed ([Getting Started](guide/getting-started.md)) |
 | Conventional methods cannot surface the risks of AI agents, LLMs, MCP servers and long-term memory | Agentic AI is a first-class component, evaluated with rules based on OWASP LLM, Agentic, MITRE ATLAS and more ([AI-driven development](guide/ai-driven-development.md)) |
 | The threat model goes stale with every design change and cannot keep up with code written by AI | Coding agents query threats and update the diagram over MCP, and CI detects new threats from diagram diffs and blocks the PR ([MCP](guide/mcp-integration.md), [CI](guide/ci-integration.md)) |
 | You cannot tell where an AI-agent attacker would get in and what it would go after first | Place an AI agent attacker on the diagram to see the entry points it can use, the targets it is likely to go after and the paths it would prioritize, along with choke points where one countermeasure cuts the most paths and monitoring blind spots. Techniques are shown on ATT&CK and MITRE F3 matrices ([Attack paths](guide/attack-paths.md), [Where to cut the attack paths](guide/agentic-attacker-paths.md)) |
@@ -258,7 +258,7 @@ npm run test:watch   # watch mode
 npx tsc --noEmit     # type check (strict)
 ```
 
-The standard check after a change is `npx tsc --noEmit` plus the test suite. 2,760 tests
+The standard check after a change is `npx tsc --noEmit` plus the test suite. 3,161 tests
 currently pass.
 
 ---
@@ -291,7 +291,7 @@ Besides `analyze`, the CLI has the following subcommands (run `node dist-cli/mai
 | Purpose | Subcommands |
 |---|---|
 | Build a diagram | `import-kong`, `import-kongctl`, `import-repo`, `import-conjur`, `import-shodan`, `import-scopesentry` |
-| Import product results | `import-sarif`, `import-nuclei`, `import-sbom`, `import-prowler`, `import-ocsf`, `import-openapi`, `import-tm7` (migration report with `migration-report`), `import-findings` (SCAP), `import-security-audit`, `import-pentest` (convert to a registry with `convert-strix`, `convert-cyberstrikeai`, `convert-metasploit`), `import-aipentest-assets`, `import-metasploit-assets`, `import-business-context` (a business criticality table; convert a Celonis Knowledge Model with `convert-celonis`) |
+| Import product results | `import-sarif`, `import-nuclei`, `import-sbom`, `import-prowler`, `import-ocsf`, `import-openapi`, `import-tm7` (migration report with `migration-report`), `import-tml`, `import-findings` (SCAP), `import-security-audit`, `import-pentest` (convert to a registry with `convert-strix`, `convert-cyberstrikeai`, `convert-metasploit`), `import-aipentest-assets`, `import-metasploit-assets`, `import-business-context` (a business criticality table; convert a Celonis Knowledge Model with `convert-celonis`) |
 | Exploitation facts, likelihood and priority | `import-kev`, `import-epss`, `fill-patch-status`, `findings-priority` (P1–P4 and CISA SSVC) |
 | Reconcile and look up context | `asm-reconcile`, `export-scope`, `sbom-report`, `context`, `checklist`, `findings-report`, `investigation-report`, `pqc-sbom-report` |
 | Export | `export-requirements`, `export-test-plan`, `export-roe`, `export-detection-requirements`, `export-contractor-paths`, `export-postman`, `export-attack-navigator`, `export-investigation-plan`, `export-spdx`, `export-sbom-ai`, `export-triage-patterns`, `export-event-log` (the course of threat handling from git history, as an OCEL 2.0 / CSV event log for process mining) |
@@ -372,7 +372,7 @@ Near-term priorities, in order:
    detection confidence stated explicitly
 
 Done recently: an English UI with a language switcher, plus English translation overlays
-for all 310 threat rules and every component type label, all leaving the existing schemas
+for all 319 threat rules and every component type label, all leaving the existing schemas
 unchanged.
 
 ---

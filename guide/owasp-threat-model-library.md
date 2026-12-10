@@ -41,6 +41,9 @@
 1. Open **Template** and choose the **Import** tab.
 2. Press **"Select .json (OWASP Threat Model Library)"** and choose the JSON file.
 3. The counts (nodes, flows, boundaries, annotations, threats, mitigation statuses) and the **number of items to review** are shown.
+
+   ![Result of importing a JSON file (the published Husky AI model)](../assets/guide/en/owasp-threat-model-library/01-import.png)
+
 4. When you apply it, **the current project is replaced with the imported content** (you are asked to confirm). Save the project first if you need it.
 
 ### 2.2 Import with the CLI
@@ -78,6 +81,8 @@ The six templates in §5 are already-imported project JSON files. Open them from
 
 CyberRiskScape does **not judge** the imported threats. A manual threat is stored as a record of the source model (the original fields are kept without reinterpretation).
 Check the threats that CyberRiskScape's own engine raises separately, with `analyze` or the threat panel.
+
+![Card of an imported threat (manual threat and mitigation status)](../assets/guide/en/owasp-threat-model-library/03-card.png)
 
 ### 3.1 What cannot be mapped is kept in descriptions and annotations
 
@@ -138,6 +143,9 @@ The layout was generated automatically during conversion.
 ## 6. What to check after importing
 
 1. **Look at `[TML] Review`.** It marks elements and zones whose type could not be guessed, and data flows that are not connected.
+
+   ![The imported diagram (automatic layout) and the annotations below it](../assets/guide/en/owasp-threat-model-library/02-canvas.png)
+
 2. **Change the types to match reality.** Once you do, that type's threat rules apply.
 3. **Look at the "assumed because unset" threats.** Enter the real authentication method, encryption, attack surface, and operational posture, and the assumed threats disappear.
 4. **Record the source model's decisions again.** The manual threats and mitigation statuses were mapped from the source model's values. Record them again as CyberRiskScape's response policy and implementation status.
