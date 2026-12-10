@@ -67,6 +67,7 @@ API の取り込みは CLI だけで使え、キーやトークンは環境変�
 | **Postman**（Postman CLI・Newman） | β | 検証用リクエストの書き出し（Collection v2.1） | 検出した脅威が実装でも成立するかを確かめ、CI で回帰テストにする | [脅威を Postman で確かめる](postman.ja.md) |
 | **BloodHound CE** | β（AD）・α（Entra ID・Azure） | 問い合わせの結果の取り込み（`import-bloodhound`。API はトークンを環境変数で渡す・読み取りのみ。ファイルでも可。CLI のみ） | AD の権限の問題（Kerberoasting・複製権限・LAPS・委任・GPO・AD CS）を図のディレクトリ・認証局に指摘として載せ、前提で出していた脅威を実データで裏づける | [BloodHound CE の結果を構成図に載せる](bloodhound.ja.md) |
 | **Microsoft Threat Modeling Tool** | β | .tm7 の取り込み（`import-tm7`・画面の Import）・移行レポート（`migration-report`） | TMT の図・モデル情報・脅威と判断を移し、TMT の脅威と検出脅威の重なり・判断の見直し候補を見る | [Microsoft Threat Modeling Tool の脅威モデルを移行する](threat-modeling-tool.ja.md) |
+| **OWASP Threat Model Library** | β | JSON の取り込み（`import-tml`・画面の Import）・同梱テンプレート 6 件（取り込みのみ・書き出しなし） | Threat Model Library のスキーマ（v1.0.2）の脅威モデルを型を推測せずにプロジェクトへ移し、公開済みの 6 モデルを開く | [OWASP Threat Model Library の脅威モデルを取り込む](owasp-threat-model-library.ja.md) |
 | **GitHub Copilot**（VS Code・コーディングエージェント） | α | MCP | Issue から構成図の更新と脅威の確認まで任せる | [MCP 導入ガイド](mcp-integration.ja.md)・[ユースケース](mcp-use-cases.ja.md)（§5） |
 | **Cursor** | α | MCP | エディタ内で脅威を問い合わせる | [MCP 導入ガイド](mcp-integration.ja.md)・[ユースケース](mcp-use-cases.ja.md)（§6） |
 | **GitHub Actions** | α | CLI・GitHub Action | 構成図の差分から新しい脅威を検出して PR を止める・実行トリガーで見直しを求める | [AI駆動開発のCIに組み込む](ci-integration.ja.md) |

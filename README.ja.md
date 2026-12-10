@@ -99,6 +99,7 @@ API ゲートウェイ・API テスト・ID 基盤・AI エージェント基盤
 | **API テスト**（Postman・Postman CLI・Newman） | β | 検出した脅威を確かめる検証用リクエストを書き出す（[ガイド](guide/postman.ja.md)） |
 | **AD の権限の分析**（BloodHound CE） | β（AD）・α（Entra ID・Azure） | BloodHound CE の問い合わせの結果（委任・複製権限・LAPS・GPO・AD CS）を、図のディレクトリ・認証局に指摘として載せ、前提で出していた脅威を実データで裏づける（CLI のみ。[ガイド](guide/bloodhound.ja.md)） |
 | **脅威モデルの移行**（Microsoft Threat Modeling Tool） | β | TMT の .tm7 を取り込み、図・脅威と判断を移して、移行レポートで TMT の脅威と検出脅威の差を見る（[ガイド](guide/threat-modeling-tool.ja.md)） |
+| **脅威モデルの取り込み**（OWASP Threat Model Library） | β | Threat Model Library の JSON（スキーマ v1.0.2）を型を推測せずに取り込み、同梱の公開済み 6 モデルを開く（取り込みのみ。[ガイド](guide/owasp-threat-model-library.ja.md)） |
 | **CI**（GitHub Actions） | α | 構成図の差分から新しい脅威を検出して PR を止め、結果を SARIF で出力する（[ガイド](guide/ci-integration.ja.md)） |
 | **API ゲートウェイ**（Kong AI Gateway） | α | decK・kongctl（AI Gateway 2.x）の設定から構成図を自動生成し、設定の変更を PR で見張る（[ガイド](guide/kong-ai-gateway.ja.md)） |
 | **AI ペンテストの実証**（Strix・CyberStrikeAI） | α | AI 自律ペネトレーションテストが PoC で成立を確かめた結果を台帳 YAML に変換して取り込み、脅威カードに「実証」と表示する。Strix には脅威モデルと診断してよい範囲（RoE）を指示ファイルと MCP で渡せる。Metasploit の攻撃結果も同じ台帳で取り込める（CLI のみ。[ガイド](guide/oss-vulnerability-management.ja.md) §4・§7・§9・§10） |
