@@ -1,0 +1,524 @@
+{
+  "schemaVersion": 1,
+  "appVersion": "0.8.1",
+  "layers": {
+    "L0": {
+      "nodes": [],
+      "edges": [],
+      "boundaries": [],
+      "annotations": []
+    },
+    "L1": {
+      "nodes": [
+        {
+          "id": "tml-actor-actor-user",
+          "type": "USER",
+          "x": 76,
+          "y": 80,
+          "label": "End User",
+          "description": "A legitimate user interacting via wallet GUI, browser or mobile app.\n[TML] Kind: actor (actor-user)\n[TML] Attributes: type = user / permissions = Public unauthenticated user",
+          "seq": 1
+        },
+        {
+          "id": "tml-component-comp-wallet-gui",
+          "type": "PROCESS",
+          "x": 284,
+          "y": 72,
+          "label": "Electrum Wallet GUI",
+          "description": "Desktop wallet graphical user interface.\n[TML] Kind: component (comp-wallet-gui)\n[TML] Review: the type cannot be inferred, so this was imported as PROCESS (a basic type). Change it to the type that matches.",
+          "seq": 2
+        },
+        {
+          "id": "tml-component-comp-wallet-daemon",
+          "type": "PROCESS",
+          "x": 484,
+          "y": 72,
+          "label": "Electrum Wallet Daemon",
+          "description": "Local wallet backend process exposing HTTP JSON-RPC on localhost.\n[TML] Kind: component (comp-wallet-daemon)\n[TML] Review: the type cannot be inferred, so this was imported as PROCESS (a basic type). Change it to the type that matches.",
+          "seq": 3
+        },
+        {
+          "id": "tml-component-comp-browser",
+          "type": "PROCESS",
+          "x": 84,
+          "y": 232,
+          "label": "Web Browser",
+          "description": "Browser used to access exchange website or interact with local wallet UI.\n[TML] Kind: component (comp-browser)\n[TML] Review: the type cannot be inferred, so this was imported as PROCESS (a basic type). Change it to the type that matches.",
+          "seq": 4
+        },
+        {
+          "id": "tml-component-comp-mobile-app",
+          "type": "PROCESS",
+          "x": 284,
+          "y": 232,
+          "label": "Mobile App",
+          "description": "Mobile application variant for wallet or exchange interaction.\n[TML] Kind: component (comp-mobile-app)\n[TML] Review: the type cannot be inferred, so this was imported as PROCESS (a basic type). Change it to the type that matches.",
+          "seq": 5
+        },
+        {
+          "id": "tml-component-comp-trading-bot",
+          "type": "PROCESS",
+          "x": 484,
+          "y": 232,
+          "label": "Trading Bot",
+          "description": "User-run bot using API keys to interact with Exchange API (via secure WebSocket).\n[TML] Kind: component (comp-trading-bot)\n[TML] Review: the type cannot be inferred, so this was imported as PROCESS (a basic type). Change it to the type that matches.",
+          "seq": 6
+        },
+        {
+          "id": "tml-store-store-wallet-file",
+          "type": "DATA_STORE",
+          "x": 76,
+          "y": 400,
+          "label": "Wallet File",
+          "description": "Local wallet file stored at rest (should be encrypted).\n[TML] Kind: data store (store-wallet-file)\n[TML] Attributes: type = document\n[TML] Data set: Wallet Data (data_sensitivity = cred / encrypted = true)\n[TML] Review: the type cannot be inferred, so this was imported as DATA_STORE (a basic type). Change it to the type that matches.",
+          "seq": 7
+        },
+        {
+          "id": "tml-component-comp-electrumx",
+          "type": "PROCESS",
+          "x": 844,
+          "y": 72,
+          "label": "ElectrumX Server",
+          "description": "Third-party SPV server that wallets connect to for blockchain data.\n[TML] Kind: component (comp-electrumx)\n[TML] Review: the type cannot be inferred, so this was imported as PROCESS (a basic type). Change it to the type that matches.",
+          "seq": 8
+        },
+        {
+          "id": "tml-component-comp-exchange-website",
+          "type": "FRONT_END_SERVER",
+          "x": 1036,
+          "y": 80,
+          "label": "Exchange Website (Front-end)",
+          "description": "Frontend served to users, interacts with backend via HTTPS.\n[TML] Kind: component (comp-exchange-website)",
+          "seq": 9
+        },
+        {
+          "id": "tml-component-comp-exchange-backend",
+          "type": "PROCESS",
+          "x": 1404,
+          "y": 72,
+          "label": "Exchange Backend",
+          "description": "Backend server handling business logic, config, user data, etc.\n[TML] Kind: component (comp-exchange-backend)\n[TML] Review: the type cannot be inferred, so this was imported as PROCESS (a basic type). Change it to the type that matches.",
+          "seq": 10
+        },
+        {
+          "id": "tml-component-comp-exchange-api",
+          "type": "BACKEND_API",
+          "x": 1596,
+          "y": 80,
+          "label": "Exchange API (Node.js)",
+          "description": "API server providing programmatic access to exchange functions (e.g. trading, account data).\n[TML] Kind: component (comp-exchange-api)",
+          "seq": 11
+        },
+        {
+          "id": "tml-component-comp-blockchain-integration",
+          "type": "PROCESS",
+          "x": 1804,
+          "y": 72,
+          "label": "Blockchain Integration Module",
+          "description": "Module that interfaces with blockchain network to read/write blockchain state.\n[TML] Kind: component (comp-blockchain-integration)\n[TML] Review: the type cannot be inferred, so this was imported as PROCESS (a basic type). Change it to the type that matches.",
+          "seq": 12
+        },
+        {
+          "id": "tml-store-store-mysql-config",
+          "type": "DATABASE",
+          "x": 1396,
+          "y": 240,
+          "label": "MySQL (User & Config)",
+          "description": "Relational database storing user accounts and configuration.\n[TML] Kind: data store (store-mysql-config)\n[TML] Attributes: type = sql\n[TML] Data set: Exchange User & Config Data (data_sensitivity = cred / encrypted = true)",
+          "seq": 13
+        },
+        {
+          "id": "tml-store-store-mongodb",
+          "type": "DATABASE",
+          "x": 1596,
+          "y": 240,
+          "label": "MongoDB (Exchange Data)",
+          "description": "NoSQL store used by Exchange API for trading data, logs, etc.\n[TML] Kind: data store (store-mongodb)\n[TML] Attributes: type = object\n[TML] Data set: Exchange Operational Data (trades, logs, metadata) (data_sensitivity = biz / encrypted = true)",
+          "seq": 14
+        }
+      ],
+      "edges": [
+        {
+          "id": "tml-flow-df-user-to-browser",
+          "source": "tml-actor-actor-user",
+          "target": "tml-component-comp-browser",
+          "auth": "None",
+          "network": "VPC",
+          "encryption": "TLS",
+          "dataFlow": "outbound",
+          "dataFlowName": "User to Browser",
+          "description": "User interacts with browser.\n[TML] Attributes: has_sensitive_data = false / encrypted = true",
+          "seq": 1
+        },
+        {
+          "id": "tml-flow-df-user-to-wallet-gui",
+          "source": "tml-actor-actor-user",
+          "target": "tml-component-comp-wallet-gui",
+          "auth": "None",
+          "network": "VPC",
+          "encryption": "TLS",
+          "dataFlow": "outbound",
+          "dataFlowName": "User to Wallet GUI",
+          "description": "User interacts with wallet GUI.\n[TML] Attributes: has_sensitive_data = false / encrypted = true",
+          "seq": 2
+        },
+        {
+          "id": "tml-flow-df-wallet-gui-to-daemon",
+          "source": "tml-component-comp-wallet-gui",
+          "target": "tml-component-comp-wallet-daemon",
+          "auth": "None",
+          "network": "VPC",
+          "encryption": "TLS",
+          "dataFlow": "outbound",
+          "dataFlowName": "Wallet GUI to Daemon",
+          "description": "Local IPC/loopback HTTP JSON-RPC calls from GUI to daemon.\n[TML] Attributes: has_sensitive_data = false / encrypted = true",
+          "seq": 3
+        },
+        {
+          "id": "tml-flow-df-wallet-daemon-to-electrumx",
+          "source": "tml-component-comp-wallet-daemon",
+          "target": "tml-component-comp-electrumx",
+          "auth": "None",
+          "network": "Internet",
+          "encryption": "TLS",
+          "dataFlow": "outbound",
+          "dataFlowName": "Wallet Daemon to ElectrumX",
+          "description": "Daemon connects to ElectrumX over Internet for SPV / blockchain queries.\n[TML] Attributes: has_sensitive_data = false / encrypted = true\n[TML] Boundary authentication: none / authorization: abac",
+          "seq": 4
+        },
+        {
+          "id": "tml-flow-df-browser-to-exchange-website",
+          "source": "tml-component-comp-browser",
+          "target": "tml-component-comp-exchange-website",
+          "auth": "None",
+          "network": "Internet",
+          "encryption": "TLS",
+          "dataFlow": "outbound",
+          "dataFlowName": "Browser to Exchange Website",
+          "description": "HTTPS requests to exchange website frontend.\n[TML] Attributes: has_sensitive_data = false / encrypted = true\n[TML] Boundary authentication: none / authorization: abac",
+          "seq": 5
+        },
+        {
+          "id": "tml-flow-df-website-to-backend",
+          "source": "tml-component-comp-exchange-website",
+          "target": "tml-component-comp-exchange-backend",
+          "auth": "None",
+          "network": "Internet",
+          "encryption": "TLS",
+          "dataFlow": "outbound",
+          "dataFlowName": "Website to Backend",
+          "description": "HTTPS requests from front-end to backend.\n[TML] Attributes: has_sensitive_data = false / encrypted = true",
+          "seq": 6
+        },
+        {
+          "id": "tml-flow-df-trading-bot-to-exchange-api",
+          "source": "tml-component-comp-trading-bot",
+          "target": "tml-component-comp-exchange-api",
+          "auth": "None",
+          "network": "Internet",
+          "encryption": "TLS",
+          "dataFlow": "outbound",
+          "dataFlowName": "Trading Bot to Exchange API",
+          "description": "Secure WebSocket (or HTTPS) API calls to exchange API.\n[TML] Attributes: has_sensitive_data = false / encrypted = true",
+          "seq": 7
+        },
+        {
+          "id": "tml-flow-df-backend-to-mongodb",
+          "source": "tml-component-comp-exchange-backend",
+          "target": "tml-store-store-mongodb",
+          "auth": "None",
+          "network": "VPC",
+          "encryption": "TLS",
+          "dataFlow": "outbound",
+          "dataFlowName": "Backend to MongoDB",
+          "description": "Backend writes/reads operational data to MongoDB.\n[TML] Attributes: has_sensitive_data = false / encrypted = true",
+          "seq": 8
+        },
+        {
+          "id": "tml-flow-df-backend-to-mysql",
+          "source": "tml-component-comp-exchange-backend",
+          "target": "tml-store-store-mysql-config",
+          "auth": "None",
+          "network": "VPC",
+          "encryption": "TLS",
+          "dataFlow": "outbound",
+          "dataFlowName": "Backend to MySQL",
+          "description": "Backend writes/reads user & config data.\n[TML] Attributes: has_sensitive_data = false / encrypted = true",
+          "seq": 9
+        },
+        {
+          "id": "tml-flow-df-backend-to-blockchain-module",
+          "source": "tml-component-comp-exchange-backend",
+          "target": "tml-component-comp-blockchain-integration",
+          "auth": "None",
+          "network": "VPC",
+          "encryption": "TLS",
+          "dataFlow": "outbound",
+          "dataFlowName": "Backend to Blockchain Module",
+          "description": "Backend triggers blockchain read/write operations via integration module.\n[TML] Attributes: has_sensitive_data = false / encrypted = true",
+          "seq": 10
+        },
+        {
+          "id": "tml-flow-df-blockchain-module-to-network",
+          "source": "tml-component-comp-wallet-daemon",
+          "target": "tml-component-comp-blockchain-integration",
+          "auth": "None",
+          "network": "Internet",
+          "encryption": "TLS",
+          "dataFlow": "outbound",
+          "dataFlowName": "Blockchain Module to Network",
+          "description": "Blockchain integration module interacts with public blockchain network.\n[TML] Attributes: has_sensitive_data = false / encrypted = true",
+          "seq": 11
+        }
+      ],
+      "boundaries": [
+        {
+          "id": "tml-zone-tz-user-device",
+          "type": "RECT",
+          "x": 0,
+          "y": 0,
+          "width": 680,
+          "height": 568,
+          "trustLevel": "Internet",
+          "label": "User Device",
+          "seq": 1
+        },
+        {
+          "id": "tml-zone-tz-internet",
+          "type": "RECT",
+          "x": 760,
+          "y": 0,
+          "width": 480,
+          "height": 248,
+          "trustLevel": "Internet",
+          "label": "Internet",
+          "seq": 2
+        },
+        {
+          "id": "tml-zone-tz-exchange-internal",
+          "type": "ROUNDED",
+          "x": 1320,
+          "y": 0,
+          "width": 680,
+          "height": 408,
+          "trustLevel": "Internal",
+          "macroTrust": "Security Zone",
+          "label": "Exchange Internal",
+          "seq": 3
+        }
+      ],
+      "annotations": [
+        {
+          "id": "tml-zone-tz-user-device-note",
+          "kind": "label",
+          "x": 0,
+          "y": 608,
+          "width": 520,
+          "text": "[TML] Zone \"User Device\" (tz-user-device)\nThe user's device, including the wallet, browser, and mobile app."
+        },
+        {
+          "id": "tml-zone-tz-internet-note",
+          "kind": "label",
+          "x": 0,
+          "y": 688,
+          "width": 520,
+          "text": "[TML] Zone \"Internet\" (tz-internet)\nThe public Internet."
+        },
+        {
+          "id": "tml-zone-tz-exchange-internal-note",
+          "kind": "label",
+          "x": 0,
+          "y": 768,
+          "width": 520,
+          "text": "[TML] Zone \"Exchange Internal\" (tz-exchange-internal)\nThe internal network of the exchange."
+        },
+        {
+          "id": "tml-scope",
+          "kind": "label",
+          "x": 0,
+          "y": 848,
+          "width": 520,
+          "text": "[TML] Model information (scope, version, dates, links)\ntitle = Electrum Wallet + Exchange + Blockchain Integration / version = 1.0 / business_criticality = high / data_sensitivity = biz,cred / exposure = external / tier = business_critical / frozen = false / reviewed_at = 2025-12-05 / repo_link = https://github.com/OWASP/threat-model-cookbook / release_docs_link = https://github.com/OWASP/threat-model-cookbook/tree/master/Flow%20Diagram/cryptocurrency-wallet"
+        },
+        {
+          "id": "tml-description",
+          "kind": "label",
+          "x": 0,
+          "y": 1028,
+          "width": 520,
+          "text": "[TML] Model description (full text)\nA data flow diagram of a cryptocurrency wallet submitted by Jonathan Marcil to the OWASP Threat Model Cookbook."
+        },
+        {
+          "id": "tml-boundaries",
+          "kind": "label",
+          "x": 0,
+          "y": 1128,
+          "width": 520,
+          "text": "[TML] Trust boundaries (authentication, authorization, tokens and logout per zone pair)\ntrust_zone_a = tz-user-device / trust_zone_b = tz-internet / authentication_methods = none / access_control_methods = abac"
+        },
+        {
+          "id": "tml-personas",
+          "kind": "label",
+          "x": 0,
+          "y": 1248,
+          "width": 520,
+          "text": "[TML] Threat personas (threat_personas)\nRemote External Attacker (tp-external-attacker) is_person = true / skill_level = script_kid / access_level = anonymous / malicious_intent = true / applicability_to_org = high\n  An unauthenticated adversary on the public Internet trying to intercept or spoof communications."
+        },
+        {
+          "id": "tml-controls",
+          "kind": "label",
+          "x": 0,
+          "y": 1408,
+          "width": 520,
+          "text": "[TML] Controls (controls)\nencrypt wallet file at rest (encrypt-wallet-file-at-rest) threats = wallet-file-theft / status = under_review / priority = high\n  Ensure the local wallet file is encrypted to protect against unauthorized access if device is compromised.\nUse read-only API key for trading bot (use-read-only-api-key-for-trading-bot) threats = api-key-theft-misuse / status = under_review / priority = high\n  Restrict API key used by trading bot to read-only permissions to minimize risk of unauthorized operations.\nAdd authentication and host-header validation for exchange API and backend (add-authentication-and-host-header-validation-for-exchange-api-and-backend) threats = api-key-theft-misuse,electrumx-data-tampering / status = under_review / priority = high\n  Require proper authentication, validate host headers, and enforce TLS to prevent unauthorized or spoofed requests."
+        },
+        {
+          "id": "tml-diagram-1",
+          "kind": "label",
+          "x": 0,
+          "y": 1768,
+          "width": 520,
+          "text": "[TML] Diagram source (diagrams)\ntitle = Cryptocurrency Wallet DFD / type = mermaid\nflowchart LR; User --> GUI; User --> Browser; User --> MobileApp; GUI --> Daemon; Daemon -- \"HTTP JSON-RPC (localhost random port)\" --> Browser; Daemon -- \"TCP+SSL 50002<br/>JSON-RPC\" --> ElectrumX; ElectrumX -- SPV --> Blockchain; Browser -- HTTPS --> ExchangeWeb; ExchangeWeb -- HTTPS --> ExchangeBackend; ExchangeBackend -- HTTP --> ExchangeAPI; ExchangeAPI --> MongoDB; ExchangeAPI --> BlockchainIntegration; BlockchainIntegration --> Blockchain; MobileApp -- HTTPS --> ExchangeAPI; TradingBot -- \"WebSocket Secure\" --> ExchangeAPI; ExchangeBackend -. \"MySQL user & config\" .-> ExchangeBackend."
+        }
+      ]
+    },
+    "L2": {
+      "nodes": [],
+      "edges": [],
+      "boundaries": [],
+      "annotations": []
+    },
+    "L3": {
+      "nodes": [],
+      "edges": [],
+      "boundaries": [],
+      "annotations": []
+    },
+    "PQC": {
+      "nodes": [],
+      "edges": [],
+      "boundaries": [],
+      "annotations": []
+    }
+  },
+  "activeLayer": "L1",
+  "idCounters": {
+    "L0": {
+      "node": 0,
+      "edge": 0,
+      "boundary": 0
+    },
+    "L1": {
+      "node": 14,
+      "edge": 11,
+      "boundary": 3
+    },
+    "L2": {
+      "node": 0,
+      "edge": 0,
+      "boundary": 0
+    },
+    "L3": {
+      "node": 0,
+      "edge": 0,
+      "boundary": 0
+    },
+    "PQC": {
+      "node": 0,
+      "edge": 0,
+      "boundary": 0
+    }
+  },
+  "activeFramework": "ALL",
+  "projectMeta": {
+    "name": "Electrum Wallet + Exchange + Blockchain Integration",
+    "systemName": "",
+    "purpose": "All components shown in the diagram, including wallet, exchange backend & API, mobile app, and blockchain integration. Out of scope: user’s OS, hardware device, third-party dependencies not shown.",
+    "businessImpact": "",
+    "securityObjectives": "",
+    "assumptions": "[unconfirmed] TLS terminates at load balancer; all front-end ↔ backend communication uses HTTPS.\n[unconfirmed] User device is not compromised and wallet file encryption (if enabled) protects against local unauthorized access."
+  },
+  "manualThreats": {
+    "L0": [],
+    "L1": [
+      {
+        "id": "tml-threat-wallet-file-theft",
+        "framework": "STRIDE",
+        "nodeId": "tml-component-comp-wallet-daemon",
+        "category": "Wallet file exfiltration on compromised device",
+        "severity": "Medium",
+        "description": "Malware or a local attacker steals the wallet file from the user device and recovers private keys.",
+        "importedFrom": {
+          "product": "OWASP Threat Model Library",
+          "externalId": "wallet-file-theft",
+          "fields": {
+            "threat_persona": "tp-external-attacker",
+            "event": "Compromise of the user device or filesystem access to the wallet file.",
+            "sources": "adversary",
+            "components_affected": "comp-wallet-daemon, store-wallet-file",
+            "controls": "encrypt-wallet-file-at-rest=under_review/high"
+          }
+        }
+      },
+      {
+        "id": "tml-threat-api-key-theft-misuse",
+        "framework": "STRIDE",
+        "nodeId": "tml-component-comp-trading-bot",
+        "category": "Exchange API key stolen and abused",
+        "severity": "Medium",
+        "description": "An attacker steals trading bot API keys (e.g., via MITM or log leakage) and issues unauthorized trades.",
+        "importedFrom": {
+          "product": "OWASP Threat Model Library",
+          "externalId": "api-key-theft-misuse",
+          "fields": {
+            "threat_persona": "tp-external-attacker",
+            "event": "Stolen API key used to authenticate to the exchange API.",
+            "sources": "adversary",
+            "components_affected": "comp-trading-bot, comp-exchange-api",
+            "controls": "use-read-only-api-key-for-trading-bot=under_review/high; add-authentication-and-host-header-validation-for-exchange-api-and-backend=under_review/high"
+          }
+        }
+      },
+      {
+        "id": "tml-threat-electrumx-data-tampering",
+        "framework": "STRIDE",
+        "nodeId": "tml-component-comp-wallet-daemon",
+        "category": "Malicious or spoofed ElectrumX feeds false blockchain data",
+        "severity": "Medium",
+        "description": "A rogue or spoofed ElectrumX server provides incorrect balances/headers, leading the wallet to display or act on false state.",
+        "importedFrom": {
+          "product": "OWASP Threat Model Library",
+          "externalId": "electrumx-data-tampering",
+          "fields": {
+            "threat_persona": "tp-external-attacker",
+            "event": "Wallet connects to an untrusted or MITM ElectrumX server that returns tampered data.",
+            "sources": "adversary",
+            "components_affected": "comp-wallet-daemon, comp-electrumx",
+            "controls": "add-authentication-and-host-header-validation-for-exchange-api-and-backend=under_review/high"
+          }
+        }
+      }
+    ],
+    "L2": [],
+    "L3": [],
+    "PQC": []
+  },
+  "controlStatuses": {
+    "tml-threat-wallet-file-theft": {
+      "status": "required",
+      "note": "encrypt wallet file at rest（under_review / high）",
+      "at": 1764892800000
+    },
+    "tml-threat-api-key-theft-misuse": {
+      "status": "required",
+      "note": "Use read-only API key for trading bot（under_review / high）, Add authentication and host-header validation for exchange API and backend（under_review / high）",
+      "at": 1764892800000
+    },
+    "tml-threat-electrumx-data-tampering": {
+      "status": "required",
+      "note": "Add authentication and host-header validation for exchange API and backend（under_review / high）",
+      "at": 1764892800000
+    }
+  },
+  "updatedAt": 1796908165345
+}

@@ -1,0 +1,864 @@
+{
+  "schemaVersion": 1,
+  "appVersion": "0.8.1",
+  "layers": {
+    "L0": {
+      "nodes": [],
+      "edges": [],
+      "boundaries": [],
+      "annotations": []
+    },
+    "L1": {
+      "nodes": [
+        {
+          "id": "tml-component-web-service",
+          "type": "FRONT_END_SERVER",
+          "x": 76,
+          "y": 80,
+          "label": "Simple Python Web Server",
+          "description": "Serves as simple web server\n[TML] Kind: component (web-service)\n[TML] Attributes: repo_link = https://github.com/wunderwuzzi23/huskyai",
+          "seq": 1
+        },
+        {
+          "id": "tml-component-api-gateway",
+          "type": "GATEWAY",
+          "x": 276,
+          "y": 80,
+          "label": "API Gateway",
+          "description": "Serves as the entry point for external users to interact with the production environment via HTTPS. It routes user requests to the Simple Python Web Server and ensures secure communication. The API Gateway enforces request validation and manages APIs exposed to the public while ensuring access control to internal services.\n[TML] Kind: component (api-gateway)\n[TML] Attributes: repo_link = https://github.com/wunderwuzzi23/huskyai",
+          "seq": 2
+        },
+        {
+          "id": "tml-component-bastion",
+          "type": "BASTION",
+          "x": 476,
+          "y": 80,
+          "label": "Bastion Server",
+          "description": "A secure access management component for administrative functions. It provides controlled SSH access for the Infrastructure Admin to internal production resources, such as the Stored Machine Learning Model and Simple Python Web Server.\n[TML] Kind: component (bastion)\n[TML] Attributes: repo_link = https://github.com/wunderwuzzi23/huskyai",
+          "seq": 3
+        },
+        {
+          "id": "tml-store-secret-key-storage",
+          "type": "SECRETS_VAULT",
+          "x": 76,
+          "y": 240,
+          "label": "Authorized Keys Storage",
+          "description": "Contains SSH keys used for securing administrative access.\n[TML] Kind: data store (secret-key-storage)\n[TML] Attributes: type = key_value / vendor = Azure / product = Key Vault",
+          "seq": 4
+        },
+        {
+          "id": "tml-store-ml-models-blob",
+          "type": "STORAGE",
+          "x": 276,
+          "y": 240,
+          "label": "Machine Learning Model Storage Blob",
+          "description": "Contains storage for machine learning models in serialized format.\n[TML] Kind: data store (ml-models-blob)\n[TML] Attributes: type = object / vendor = Azure / product = Blob\n[TML] Data set: Stored Machine Learning Models (data_sensitivity = biz / access_control_methods = rbac / record_count = 10 / encrypted = false)",
+          "seq": 5
+        },
+        {
+          "id": "tml-store-bastion-logs-storage",
+          "type": "SIEM",
+          "x": 476,
+          "y": 240,
+          "label": "Bastion Logs Storage",
+          "description": "Contains logs related to SSH access and activity through the Bastion.\n[TML] Kind: data store (bastion-logs-storage)\n[TML] Attributes: type = object / vendor = Azure / product = Azure Monitor\n[TML] Data set: Bastion Logs (data_sensitivity = biz / access_control_methods = acl / record_count = 5000 / encrypted = true)",
+          "seq": 6
+        },
+        {
+          "id": "tml-store-uploaded-images-redis",
+          "type": "DATA_STORE",
+          "x": 76,
+          "y": 400,
+          "label": "Azure Cache for Redis",
+          "description": "Provides an in-memory data structure store for caching and message brokering.\n[TML] Kind: data store (uploaded-images-redis)\n[TML] Attributes: type = object / vendor = Azure / product = Azure Cache for Redis\n[TML] Data set: Uploaded Images (record_count = 100000000 / encrypted = false)\n[TML] Review: the type cannot be inferred, so this was imported as DATA_STORE (a basic type). Change it to the type that matches.",
+          "seq": 7
+        },
+        {
+          "id": "tml-component-gather-images",
+          "type": "PROCESS",
+          "x": 844,
+          "y": 72,
+          "label": "Gather Images Application - Python",
+          "description": "This is a Python-based application responsible for gathering images from external sources, specifically Azure Cognitive Services, and storing them in the designated Training and Validation Images storage. \n[TML] Kind: component (gather-images)\n[TML] Attributes: repo_link = https://github.com/wunderwuzzi23/huskyai\n[TML] Review: the type cannot be inferred, so this was imported as PROCESS (a basic type). Change it to the type that matches.",
+          "seq": 8
+        },
+        {
+          "id": "tml-component-jupyter",
+          "type": "PROCESS",
+          "x": 1044,
+          "y": 72,
+          "label": "Jupyter Notebook",
+          "description": "A Jupyter Notebook environment that processes the images stored in Training and Validation Images, executes code using external ML libraries, and provides a UI for engineers to interact with and manipulate data, allowing for iterative model development. It can save trained machine learning models to Machine Learning Model storage.\n[TML] Kind: component (jupyter)\n[TML] Attributes: repo_link = https://github.com/wunderwuzzi23/huskyai\n[TML] Review: the type cannot be inferred, so this was imported as PROCESS (a basic type). Change it to the type that matches.",
+          "seq": 9
+        },
+        {
+          "id": "tml-component-deployment-service",
+          "type": "PROCESS",
+          "x": 1244,
+          "y": 72,
+          "label": "Deployment Service",
+          "description": "Handles the deployment of the machine learning model by packaging the model and all necessary source code and configuration stored in Source Code and Configuration. It receives the final model from Jupyter Notebook and prepares it for deployment to the production environment.\n[TML] Kind: component (deployment-service)\n[TML] Attributes: repo_link = https://github.com/wunderwuzzi23/huskyai\n[TML] Review: the type cannot be inferred, so this was imported as PROCESS (a basic type). Change it to the type that matches.",
+          "seq": 10
+        },
+        {
+          "id": "tml-store-training-images-blob",
+          "type": "STORAGE",
+          "x": 836,
+          "y": 240,
+          "label": "Training And Validation Images Storage Blob",
+          "description": "Contains images used for training and validation of machine learning models.\n[TML] Kind: data store (training-images-blob)\n[TML] Attributes: type = object / vendor = Azure / product = Blob\n[TML] Data set: Training and Validation Images (data_sensitivity = biz / access_control_methods = rbac / record_count = 100000 / encrypted = true)",
+          "seq": 11
+        },
+        {
+          "id": "tml-store-api-key-storage",
+          "type": "SECRETS_VAULT",
+          "x": 1036,
+          "y": 240,
+          "label": "API Key Storage",
+          "description": "Stores API keys for secure access to external services.\n[TML] Kind: data store (api-key-storage)\n[TML] Attributes: type = key_value / vendor = Azure / product = Key Vault",
+          "seq": 12
+        },
+        {
+          "id": "tml-store-source-code-config-storage",
+          "type": "DATA_STORE",
+          "x": 1236,
+          "y": 240,
+          "label": "Source Code And Configuration Storage",
+          "description": "Stores source code and configuration files for deployment and production setup.\n[TML] Kind: data store (source-code-config-storage)\n[TML] Attributes: type = object / vendor = GitHub / product = GitHub Repositories\n[TML] Data set: Source Code and Configuration (data_sensitivity = biz / access_control_methods = rbac / record_count = 200 / encrypted = true)\n[TML] Review: the type cannot be inferred, so this was imported as DATA_STORE (a basic type). Change it to the type that matches.",
+          "seq": 13
+        },
+        {
+          "id": "tml-actor-engineer",
+          "type": "USER",
+          "x": 1596,
+          "y": 80,
+          "label": "Data Engineer",
+          "description": "An engineer responsible for building, training, and deploying machine learning models.\n[TML] Kind: actor (engineer)\n[TML] Attributes: type = engineer / permissions = Develop and deploy machine learning models; interact with Experimentation tools such as Jupyter Notebook.",
+          "seq": 14
+        },
+        {
+          "id": "tml-actor-infrastructure-admin",
+          "type": "USER",
+          "x": 1796,
+          "y": 80,
+          "label": "Azure Platform Engineer",
+          "description": "Administrator responsible for securing and maintaining production infrastructure.\n[TML] Kind: actor (infrastructure-admin)\n[TML] Attributes: type = administrator / permissions = Manage production infrastructure; control access via the Bastion; monitor logs and update keys.",
+          "seq": 15
+        },
+        {
+          "id": "tml-actor-azure-cognitive-services",
+          "type": "EXTERNAL_ENTITY",
+          "x": 1996,
+          "y": 80,
+          "label": "Azure Cognitive Services",
+          "description": "External service providing resources for machine learning experimentation.\n[TML] Kind: actor (azure-cognitive-services)\n[TML] Attributes: type = third_party / permissions = Provide images for training and validation through an external service.\n[TML] Review: the type cannot be inferred, so this was imported as EXTERNAL_ENTITY (a basic type). Change it to the type that matches.",
+          "seq": 16
+        },
+        {
+          "id": "tml-actor-third-party-tools",
+          "type": "EXTERNAL_ENTITY",
+          "x": 1596,
+          "y": 240,
+          "label": "Third party tools",
+          "description": "External third party tools for the services\n[TML] Kind: actor (third-party-tools)\n[TML] Attributes: type = third_party / permissions = No direct permissions works on pull\n[TML] Review: the type cannot be inferred, so this was imported as EXTERNAL_ENTITY (a basic type). Change it to the type that matches.",
+          "seq": 17
+        }
+      ],
+      "edges": [
+        {
+          "id": "tml-flow-azure-cognitive-gather-images",
+          "source": "tml-actor-azure-cognitive-services",
+          "target": "tml-component-gather-images",
+          "auth": "Password",
+          "network": "Internet",
+          "encryption": "TLS",
+          "dataFlow": "outbound",
+          "dataFlowName": "Azure Cognitive Services to Gather Images Application",
+          "description": "Transfer data from Azure Cognitive Services to Gather Images Application in Python.\n[TML] Attributes: has_sensitive_data = true / encrypted = true\n[TML] Boundary authentication: password,password / authorization: rbac,acl",
+          "seq": 1
+        },
+        {
+          "id": "tml-flow-third-party-tools-gather-images",
+          "source": "tml-actor-third-party-tools",
+          "target": "tml-component-gather-images",
+          "auth": "Password",
+          "network": "Internet",
+          "encryption": "TLS",
+          "dataFlow": "outbound",
+          "dataFlowName": "Third Party Tools to Gather Images Application",
+          "description": "Transfer data from Third Party tools and ML libraries to Gather Images Application in Python.\n[TML] Attributes: has_sensitive_data = false / encrypted = true\n[TML] Boundary authentication: password,password / authorization: rbac,acl",
+          "seq": 2
+        },
+        {
+          "id": "tml-flow-third-party-tools-jupyter-notebook",
+          "source": "tml-actor-third-party-tools",
+          "target": "tml-component-jupyter",
+          "auth": "Password",
+          "network": "Internet",
+          "encryption": "TLS",
+          "dataFlow": "outbound",
+          "dataFlowName": "Third Party Tools to Jupyter Notebook",
+          "description": "Transfer data from Third Party tools and ML libraries to Jupyter Notebook.\n[TML] Attributes: has_sensitive_data = false / encrypted = true\n[TML] Boundary authentication: password,password / authorization: rbac,acl",
+          "seq": 3
+        },
+        {
+          "id": "tml-flow-engineer-gather-images",
+          "source": "tml-actor-engineer",
+          "target": "tml-component-gather-images",
+          "auth": "Password",
+          "network": "Internet",
+          "encryption": "TLS",
+          "dataFlow": "outbound",
+          "dataFlowName": "Engineer to Gather Images Application",
+          "description": "Transfer data from Engineer to Gather Images Application in Python.\n[TML] Attributes: has_sensitive_data = false / encrypted = true\n[TML] Boundary authentication: password,password / authorization: rbac,acl",
+          "seq": 4
+        },
+        {
+          "id": "tml-flow-engineer-jupyter-notebook",
+          "source": "tml-actor-engineer",
+          "target": "tml-component-jupyter",
+          "auth": "Password",
+          "network": "Internet",
+          "encryption": "TLS",
+          "dataFlow": "outbound",
+          "dataFlowName": "Engineer to Jupyter Notebook",
+          "description": "Transfer code and ML models from Engineer locally to Jupyter Notebook.\n[TML] Attributes: has_sensitive_data = true / encrypted = true\n[TML] Boundary authentication: password,password / authorization: rbac,acl",
+          "seq": 5
+        },
+        {
+          "id": "tml-flow-gather-images-training-images",
+          "source": "tml-component-gather-images",
+          "target": "tml-store-training-images-blob",
+          "auth": "None",
+          "network": "VPC",
+          "encryption": "Plain",
+          "dataFlow": "outbound",
+          "dataFlowName": "Gather Images to Training and Validation Images",
+          "description": "Transfer images from Gather Images Application to Training and Validation Images.\n[TML] Attributes: has_sensitive_data = true / encrypted = false",
+          "seq": 6
+        },
+        {
+          "id": "tml-flow-api-key-storage-gather-images",
+          "source": "tml-store-api-key-storage",
+          "target": "tml-component-gather-images",
+          "auth": "None",
+          "network": "VPC",
+          "encryption": "Plain",
+          "dataFlow": "outbound",
+          "dataFlowName": "API Key Storage to Gather Images Application",
+          "description": "API Key Storage to Gather Images Application in Python.\n[TML] Attributes: has_sensitive_data = true / encrypted = false",
+          "seq": 7
+        },
+        {
+          "id": "tml-flow-training-images-jupyter-notebook",
+          "source": "tml-store-training-images-blob",
+          "target": "tml-component-jupyter",
+          "auth": "None",
+          "network": "VPC",
+          "encryption": "Plain",
+          "dataFlow": "outbound",
+          "dataFlowName": "Training Images to Jupyter Notebook",
+          "description": "Load from Training and Validation Images to Jupyter Notebook.\n[TML] Attributes: has_sensitive_data = true / encrypted = false",
+          "seq": 8
+        },
+        {
+          "id": "tml-flow-gather-images-jupyter-notebook",
+          "source": "tml-component-gather-images",
+          "target": "tml-component-jupyter",
+          "auth": "None",
+          "network": "VPC",
+          "encryption": "Plain",
+          "dataFlow": "outbound",
+          "dataFlowName": "Gather Images Application to Jupyter Notebook",
+          "description": "Transfer data from Gather Images Application to Jupyter Notebook.\n[TML] Attributes: has_sensitive_data = false / encrypted = false",
+          "seq": 9
+        },
+        {
+          "id": "tml-flow-jupyter-notebook-ml-model",
+          "source": "tml-component-jupyter",
+          "target": "tml-store-ml-models-blob",
+          "auth": "Certificate",
+          "network": "Internet",
+          "encryption": "Plain",
+          "dataFlow": "outbound",
+          "dataFlowName": "Jupyter Notebook to Machine Learning Model",
+          "description": "Transfer final model from Jupyter Notebook to Machine Learning Model.\n[TML] Attributes: has_sensitive_data = true / encrypted = false\n[TML] Boundary authentication: public_key / authorization: rbac,acl",
+          "seq": 10
+        },
+        {
+          "id": "tml-flow-ml-model-deployment-service",
+          "source": "tml-store-ml-models-blob",
+          "target": "tml-component-deployment-service",
+          "auth": "Certificate",
+          "network": "Internet",
+          "encryption": "Plain",
+          "dataFlow": "outbound",
+          "dataFlowName": "Machine Learning Model to Deployment Service",
+          "description": "Transfer from Machine Learning Model Blob to Deployment Service.\n[TML] Attributes: has_sensitive_data = true / encrypted = false\n[TML] Boundary authentication: public_key / authorization: rbac,acl",
+          "seq": 11
+        },
+        {
+          "id": "tml-flow-source-code-deployment",
+          "source": "tml-store-source-code-config-storage",
+          "target": "tml-component-deployment-service",
+          "auth": "None",
+          "network": "VPC",
+          "encryption": "Plain",
+          "dataFlow": "outbound",
+          "dataFlowName": "Source Code and Configuration to Deployment",
+          "description": "Transfer data from Source Code and Configuration to Deployment.\n[TML] Attributes: has_sensitive_data = false / encrypted = false",
+          "seq": 12
+        },
+        {
+          "id": "tml-flow-bastion-api-gateway",
+          "source": "tml-component-bastion",
+          "target": "tml-component-api-gateway",
+          "auth": "None",
+          "network": "VPC",
+          "encryption": "Plain",
+          "dataFlow": "outbound",
+          "dataFlowName": "Bastion to API Gateway",
+          "description": "Transfer data from Bastion to API Gateway.\n[TML] Attributes: has_sensitive_data = false / encrypted = false",
+          "seq": 13
+        },
+        {
+          "id": "tml-flow-api-gateway-web-server",
+          "source": "tml-component-api-gateway",
+          "target": "tml-component-web-service",
+          "auth": "None",
+          "network": "VPC",
+          "encryption": "Plain",
+          "dataFlow": "outbound",
+          "dataFlowName": "API Gateway to Simple Python Web Server",
+          "description": "Transfer data from API Gateway to Simple Python Web Server.\n[TML] Attributes: has_sensitive_data = false / encrypted = false",
+          "seq": 14
+        },
+        {
+          "id": "tml-flow-bastion-web-server",
+          "source": "tml-component-bastion",
+          "target": "tml-component-web-service",
+          "auth": "None",
+          "network": "VPC",
+          "encryption": "Plain",
+          "dataFlow": "outbound",
+          "dataFlowName": "Bastion to Simple Python Web Server",
+          "description": "Transfer data from Bastion to Simple Python Web Server.\n[TML] Attributes: has_sensitive_data = false / encrypted = false",
+          "seq": 15
+        },
+        {
+          "id": "tml-flow-stored-ml-model-web-server",
+          "source": "tml-store-ml-models-blob",
+          "target": "tml-component-web-service",
+          "auth": "None",
+          "network": "VPC",
+          "encryption": "Plain",
+          "dataFlow": "outbound",
+          "dataFlowName": "Stored Machine Learning Model to Simple Python Web Server",
+          "description": "Transfer sensitive data from Stored Machine Learning Model to Simple Python Web Server.\n[TML] Attributes: has_sensitive_data = true / encrypted = false",
+          "seq": 16
+        },
+        {
+          "id": "tml-flow-deployment-bastion",
+          "source": "tml-component-deployment-service",
+          "target": "tml-component-bastion",
+          "auth": "Certificate",
+          "network": "Internet",
+          "encryption": "TLS",
+          "dataFlow": "outbound",
+          "dataFlowName": "Deployment Service to Bastion",
+          "description": "Transfer sensitive data from Deployment Service to Bastion.\n[TML] Attributes: has_sensitive_data = true / encrypted = true\n[TML] Boundary authentication: public_key / authorization: rbac,acl",
+          "seq": 17
+        },
+        {
+          "id": "tml-flow-bastion-logs-storage",
+          "source": "tml-component-bastion",
+          "target": "tml-store-bastion-logs-storage",
+          "auth": "None",
+          "network": "VPC",
+          "encryption": "Plain",
+          "dataFlow": "outbound",
+          "dataFlowName": "Bastion to Bastion Logs Storage",
+          "description": "Transfer sensitive data from Bastion to Bastion Logs Storage.\n[TML] Attributes: has_sensitive_data = true / encrypted = false",
+          "seq": 18
+        },
+        {
+          "id": "tml-flow-admin-bastion",
+          "source": "tml-actor-infrastructure-admin",
+          "target": "tml-component-bastion",
+          "auth": "Password",
+          "network": "Internet",
+          "encryption": "TLS",
+          "dataFlow": "outbound",
+          "dataFlowName": "Infrastructure Admin to Bastion",
+          "description": "Transfer data from Infrastructure Admin to Bastion.\n[TML] Attributes: has_sensitive_data = true / encrypted = true\n[TML] Boundary authentication: sso / authorization: rbac,acl",
+          "seq": 19
+        },
+        {
+          "id": "tml-flow-bastion-stored-ml-model",
+          "source": "tml-component-bastion",
+          "target": "tml-store-ml-models-blob",
+          "auth": "None",
+          "network": "VPC",
+          "encryption": "Plain",
+          "dataFlow": "outbound",
+          "dataFlowName": "Bastion to Stored Machine Learning Model",
+          "description": "Transfer sensitive data from Bastion to Stored Machine Learning Model.\n[TML] Attributes: has_sensitive_data = true / encrypted = false",
+          "seq": 20
+        },
+        {
+          "id": "tml-flow-third-party-tools-web-server",
+          "source": "tml-actor-third-party-tools",
+          "target": "tml-component-web-service",
+          "auth": "Password",
+          "network": "Internet",
+          "encryption": "TLS",
+          "dataFlow": "outbound",
+          "dataFlowName": "Third Party Tools to Simple Python Web Server",
+          "description": "Transfer data from Third Party tools and ML libraries to Simple Python Web Server.\n[TML] Attributes: has_sensitive_data = false / encrypted = true\n[TML] Boundary authentication: sso / authorization: rbac,acl",
+          "seq": 21
+        }
+      ],
+      "boundaries": [
+        {
+          "id": "tml-zone-prod-zone",
+          "type": "ROUNDED",
+          "x": 0,
+          "y": 0,
+          "width": 680,
+          "height": 568,
+          "trustLevel": "Internal",
+          "macroTrust": "Security Zone",
+          "label": "Production Trust Zone",
+          "seq": 1
+        },
+        {
+          "id": "tml-zone-experimental-zone",
+          "type": "ROUNDED",
+          "x": 760,
+          "y": 0,
+          "width": 680,
+          "height": 408,
+          "trustLevel": "Internal",
+          "macroTrust": "Security Zone",
+          "label": "Experimental Trust Zone",
+          "seq": 2
+        },
+        {
+          "id": "tml-zone-public",
+          "type": "RECT",
+          "x": 1520,
+          "y": 0,
+          "width": 680,
+          "height": 408,
+          "trustLevel": "Internet",
+          "label": "Public Internet",
+          "seq": 3
+        }
+      ],
+      "annotations": [
+        {
+          "id": "tml-zone-prod-zone-note",
+          "kind": "label",
+          "x": 0,
+          "y": 608,
+          "width": 520,
+          "text": "[TML] Zone \"Production Trust Zone\" (prod-zone)\nInternal VPC with the production deployment of HuskyAI"
+        },
+        {
+          "id": "tml-zone-experimental-zone-note",
+          "kind": "label",
+          "x": 0,
+          "y": 688,
+          "width": 520,
+          "text": "[TML] Zone \"Experimental Trust Zone\" (experimental-zone)\nInternal VPC with the experimental and development deployment for HuskyAI"
+        },
+        {
+          "id": "tml-zone-public-note",
+          "kind": "label",
+          "x": 0,
+          "y": 768,
+          "width": 520,
+          "text": "[TML] Zone \"Public Internet\" (public)\nThe public internet"
+        },
+        {
+          "id": "tml-flow-user-api-gateway-note",
+          "kind": "label",
+          "x": 0,
+          "y": 848,
+          "width": 520,
+          "text": "[TML] Unconnected data flow \"User to API Gateway\" (user-api-gateway) - Review: reconnect it to the elements at both ends.\nsource = actor:user / destination = component:api-gateway\nTransfer from User to API Gateway."
+        },
+        {
+          "id": "tml-flow-authorized-keys-bastion-note",
+          "kind": "label",
+          "x": 0,
+          "y": 968,
+          "width": 520,
+          "text": "[TML] Unconnected data flow \"Authorized Keys Storage to Bastion\" (authorized-keys-bastion) - Review: reconnect it to the elements at both ends.\nsource = data_store:secret-key-storage / destination = data_store:bastion\nTransfer sensitive data from Authorized Keys Storage to Bastion."
+        },
+        {
+          "id": "tml-scope",
+          "kind": "label",
+          "x": 0,
+          "y": 1088,
+          "width": 520,
+          "text": "[TML] Model information (scope, version, dates, links)\ntitle = Husky AI / version = 1.0 / business_criticality = low / data_sensitivity = biz / exposure = external / tier = non_critical / frozen = false / reviewed_at = 2025-05-28 / repo_link = https://github.com/wunderwuzzi23/huskyai / release_docs_link = https://github.com/wunderwuzzi23/huskyai"
+        },
+        {
+          "id": "tml-description",
+          "kind": "label",
+          "x": 0,
+          "y": 1228,
+          "width": 520,
+          "text": "[TML] Model description (full text)\nA machine learning system to classify Huskies vs dogs"
+        },
+        {
+          "id": "tml-purpose",
+          "kind": "label",
+          "x": 0,
+          "y": 1308,
+          "width": 520,
+          "text": "[TML] Model purpose (full scope.description; the project info is cut at 2000 characters)\nA machine learning system to classify Huskies vs dogs. HuskyAI is a machine learning system designed to classify images and distinguish between huskies and non-huskies. It integrates secure data handling practices with a robust convolutional neural network (CNN) for image recognition. Secure Image Retrieval: HuskyAI uses TLS to securely fetch images from Azure Cognitive Services, ensuring encryption during data transmission and validating the server's authenticity to prevent man-in-the-middle attacks. Data Storage and Access Controls: Azure Blob Storage is used to store datasets, with public access fully blocked. Access is controlled using Role-Based Access Control (rbac) and Attribute-Based Access Control (ABAC) to enforce granular, identity-based permissions. Jupyter Notebooks, which host model development and experimentation, are also secured with rbac and ABAC, preventing unauthorized public access. Developer Authentication: Developers access the system through SSH keys protected by passphrases. This adds an additional layer of security, reducing the likelihood of unauthorized access even if keys are exposed. Model and Dataset Dataset Composition: The dataset comprises approximately 1,300 husky images and 3,000 non-husky images sourced via Bing's image search. Data undergoes manual cleansing and is split into training and validation sets to enhance model performance. Model Design: HuskyAI employs a CNN with: Convolutional layers for feature extraction. Max-pooling layers for dimensionality reduction. Dropout layers to prevent overfitting. Dense layers for final classification. The model is trained with the Adam optimizer and a learning rate of 0.0005, optimized for accuracy and computational efficiency. Security Considerations rbac and ABAC controls across storage and development environments ensure sensitive data and configurations are protected. TLS ensures secure communication channels, preventing eavesdropping or data interception during image retrieval. Applications HuskyAI is tailored for accurate image classification and can be adapted for other domains requiring precise visual differentiation, with a focus on maintaining strong security postures. HuskyAI combines state-of-the-art machine learning techniques with stringent security controls, including secure communications, robust access management, and encrypted developer authentication, to deliver a reliable and secure image classification system."
+        },
+        {
+          "id": "tml-boundaries",
+          "kind": "label",
+          "x": 0,
+          "y": 2068,
+          "width": 520,
+          "text": "[TML] Trust boundaries (authentication, authorization, tokens and logout per zone pair)\ntrust_zone_a = prod-zone / trust_zone_b = experimental-zone / authentication_methods = public_key / access_control_methods = rbac,acl\ntrust_zone_a = public / trust_zone_b = experimental-zone / authentication_methods = password,password / access_control_methods = rbac,acl\ntrust_zone_a = public / trust_zone_b = prod-zone / authentication_methods = sso / access_control_methods = rbac,acl"
+        },
+        {
+          "id": "tml-personas",
+          "kind": "label",
+          "x": 0,
+          "y": 2268,
+          "width": 520,
+          "text": "[TML] Threat personas (threat_personas)\nRatimir (ratimir) is_person = true / skill_level = expert_engineer / access_level = user / malicious_intent = true / applicability_to_org = high\n  An expert social engineer, great at writing its own exploits and malware - Ratimir is a worthy adversary to consider\nMichiko (michiko) is_person = true / skill_level = oc_sponsored / access_level = admin / malicious_intent = true / applicability_to_org = moderate\n  Michiko levareges a lot of acquired knowledge from her e-crime organization which enables her to launch sophisticated attacks penetrating internal corporate networks"
+        },
+        {
+          "id": "tml-risks",
+          "kind": "label",
+          "x": 0,
+          "y": 2508,
+          "width": 520,
+          "text": "[TML] Risks (risks)\nAdversarial attacks on the HuskyAI model (adversarial-attack-on-huskyai) threats = image-tampering,model-tampering,notebook-tampering,perturbation-attack / likelihood = unlikely / impact = major / score = 8 / level = medium\n  Attackers could manipulate the HuskyAI model through perturbation techniques or tampering with the training and testing sets, leading to incorrect predictions and erosion of trust in the system.\n  impact_description: Operational issues and loss of user confidence - reputational damage.\nWeb Attacks (web-attacks) threats = supply-chain-attack,buffer-overflow-image-processing / likelihood = possible / impact = moderate / score = 9 / level = high\n  An attacker could launch web based attacks by sending crafted requests, leading to outages and reputational damage.\n  impact_description: Operational disruptions could arise from endpoint flooding or configuration tampering, leading to downtime and reputational damage.\nUnauthorized SSH access via stolen or compromised keys (unauthorized-ssh-access) threats = ssh-compromise-developer-machine,ssh-compromise-vulnerability / likelihood = possible / impact = severe / score = 15 / level = high\n  An attacker could gain unauthorized access to sensitive systems via stolen or compromised SSH keys, or by attacking the SSH port directly - leading to privilege escalation, information disclosure, reputational damage and potential operational disruption.\n  impact_description: Operational disruption requiring moderate to high recovery efforts with potentially reputational damage."
+        },
+        {
+          "id": "tml-controls",
+          "kind": "label",
+          "x": 0,
+          "y": 3088,
+          "width": 520,
+          "text": "[TML] Controls (controls)\nImplement sandboxing for image processing (sandboxing-for-image-processing) threats = buffer-overflow-image-processing / status = suggested / priority = medium / trust_boundary = public<->prod-zone\n  Run image processing in isolated environment to limit impact of exploitation\nFollow OWASP Cheat Sheet for File Upload (owasp-file-upload-guidelines) threats = buffer-overflow-image-processing / status = suggested / priority = critical / trust_boundary = public<->prod-zone\n  Run image processing in isolated environment to limit impact of exploitation\nValidate TLS usage and certificate checks are in place (validate-tls-certificate-checks) threats = supply-chain-attack / status = suggested / priority = critical / trust_boundary = public<->prod-zone\n  Validate TLS usage and certificate checks are in place.\nSCA scanning and patching (sca-and-patching-for-third-party-libraries) threats = supply-chain-attack / status = suggested / priority = critical / trust_boundary = experimental-zone<->prod-zone\n  Regularly scan third-party dependencies for vulnerabilities and malicious packages, fix any critical or high vulnerabilities\nEnsure appropriate access control and authorization for any Azure Blob storage (access-control-for-azure-blobs) threats = image-tampering,model-tampering / status = active / priority = critical / trust_boundary = public<->prod-zone\n  Use ABAC, rbac, and other access control methods to ensure only authorized individuals can access the images.\nHave access logging in place for Azure Blob storage (access-logging-for-azure-blob) threats = image-tampering,model-tampering / status = suggested / priority = high / trust_boundary = public<->prod-zone\n  Turn on access logging for the Azure Blob and push logs to a SIEM for monitoring.\nEnsure backups for Azure Blob storage with different credentials (backup-for-azure-blob-storage) threats = image-tampering,model-tampering / status = suggested / priority = high / trust_boundary = public<->prod-zone\n  Ensure images have a backup stored securely and cannot be accessed with the same credentials as the production storage.\nStore hashes and validate integrity of images, jupyter notebooks and the machine learning models (store-and-check-hashes) threats = image-tampering,model-tampering,notebook-tampering / status = suggested / priority = high / trust_boundary = public<->experimental-zone\n  Protect Jupyter Notebooks and the machine learning models from tampering by using stored hashes and validating them.\nEnsure appropriate access control and authorization in place for the Jupyter Notebooks (jupyter-notebooks-access-control) threats = notebook-tampering / status = active / priority = critical / trust_boundary = public<->experimental-zone\n  Use ABAC, rbac and other access control methods to ensure only people who are authorised can access Jupyter Notebooks.\nRate Limiting (api-rate-limiting) threats = perturbation-attack / status = suggested / priority = high / trust_boundary = public<->prod-zone\n  Prevent brute force by restricting the number of requests an API client can make in a time frame.\nAdversarial Training (adversarial-training) threats = perturbation-attack / status = suggested / priority = medium / trust_boundary = public<->prod-zone\n  Train the model with adversarial examples to improve robustness against perturbation attacks.\nInput Filtering (input-filtering) threats = perturbation-attack / status = suggested / priority = high / trust_boundary = public<->prod-zone\n  Detect and block adversarial inputs through preprocessing or anomaly detection.\nConfidence Thresholding (confidence-thresholding) threats = perturbation-attack / status = suggested / priority = medium / trust_boundary = public<->prod-zone\n  Set thresholds to avoid over-reliance on high-confidence but incorrect predictions.\nThe uploaded images are saved in memory - difficult to access (in-memory-image-storage) threats = sensitive-image-exposure / status = active / priority = medium / trust_boundary = public<->prod-zone\n  The fact that images are not inherently sensitive and stored in memory mitigates this threat to an acceptable level.\nMemory access restrictions (memory-access-restrictions) threats = sensitive-image-exposure / status = suggested / priority = low / trust_boundary = public<->prod-zone\n  Implement strict memory access restrictions to ensure only authorized processes or users can access the in-memory or cached data. This includes using mechanisms like process isolation and restricting debug or system tools that could read memory.\nSecure cache-handling (secure-cache-handling) threats = sensitive-image-exposure / status = suggested / priority = low / trust_boundary = public<->prod-zone\n  Use secure caching mechanisms that encrypt data stored in memory (e.g., using libraries like Redis with in-memory encryption) and ensure the cache has strict eviction policies to avoid prolonged data retention.\nIn-memory data lifecycle management (in-memory-data-lifecycle-management) threats = sensitive-image-exposure / status = suggested / priority = low / trust_boundary = public<->prod-zone\n  Implement a strict lifecycle management policy to securely clear in-memory data immediately after use. For example, overwrite memory regions containing sensitive data and enforce short caching lifespans.\nUse network-level access control lists (acls) to limit SSH access to specific IP ranges (network-acl-ssh-restrictions) threats = ssh-compromise-developer-machine,ssh-compromise-vulnerability / status = suggested / priority = critical / trust_boundary = public<->prod-zone\n  Whitelist SSH ports to allow access only from specific IPs.\nRequire passphrases for SSH private keys to be complex (complex-ssh-passphrases) threats = ssh-compromise-developer-machine / status = suggested / priority = medium / trust_boundary = public<->prod-zone\n  Passphrases for SSH keys should have high complexity (minimum 12 characters and one type of complexity).\nDeveloper machine endpoint security - EDR and posture management (developer-machine-security) threats = ssh-compromise-developer-machine,image-tampering,model-tampering,notebook-tampering / status = suggested / priority = critical / trust_boundary = public<->prod-zone\n  Ensure developer machines are patched, have an up-to-date OS, and EDR in place.\nConfigure logging for all SSH access attempts (ssh-access-logging) threats = ssh-compromise-developer-machine,ssh-compromise-vulnerability / status = active / priority = high / trust_boundary = public<->prod-zone\n  Log all access attempts - including successes and failures, and implement alerting for suspicious activities such as repeated login failures, new keys, or logins from unexpected locations.\nEnsure the Bastion host is patched and hardened (bastion-host-patching-hardening) threats = ssh-compromise-vulnerability / status = suggested / priority = critical / trust_boundary = public<->prod-zone\n  Have strict patching SLAs for the Bastion host."
+        },
+        {
+          "id": "tml-datasets",
+          "kind": "label",
+          "x": 0,
+          "y": 5448,
+          "width": 520,
+          "text": "[TML] Data sets with no identifiable placement\nAPI Keys (api-keys) data_sensitivity = cred / access_control_methods = rbac / record_count = 20\n  Stores API keys for secure access to external services.\nAuthorized Keys (authorized-keys) data_sensitivity = cred / access_control_methods = rbac / record_count = 100\n  Contains SSH keys used for securing administrative access."
+        },
+        {
+          "id": "tml-diagram-1",
+          "kind": "label",
+          "x": 0,
+          "y": 5628,
+          "width": 520,
+          "text": "[TML] Diagram source (diagrams)\ntitle = System architecture / type = plantuml\n@startuml ' External Entities card \"Azure Cognitive Services\" as ext1 card \"Third Party tools and ML libraries\" as ext5 actor \"User\" as ext2 actor \"Engineer\" as ext4 actor \"Infrastructure Admin\" as ext3 card \"Third Party tools and ML libraries\" as ext7 ' Package for Experimentation Boundary package \"Experimentation\" { ' Data Stores (Cylinders for storage) storage \"Training and Validation Images\" as ds1 storage \"API Key\" as ds2 storage \"Machine Learning Model\" as ds3 storage \"Source Code and Configuration\" as ds5 ' Processes (Circles for processes using skinparam) rectangle \"Gather Images Application - Python\" as p1 rectangle \"Jupyter Notebook\" as p2 rectangle \"Deployment\" as p3 ' Apply circle styling to processes skinparam rectangle { roundCorner 100 } ' Data Flows in Experimentation ext1 <--> p1 : Send Images via HTTPS ext5 --> p1 : imports ext5 --> p2 : imports ext4 --> p1 : VS Code (SSH) ext4 --> p2 : VS Code (SSH) ext4 --> p3 : SSH ext4 --> ds5 : stores (SSH) p1 --> ds1 : Store Images ds2 --> p1 : Loads ds1 <--> p2 : Processes p1 --> p2 : Processed Data p2 --> ds3 : Save Model as .h5 ds3 --> p3 : Package Model ds5 --> p3 : Source Code and Config via SSH } ' Package for Production Boundary package \"Production\" { ' Data Stores (Cylinders for storage) storage \"Stored Machine Learning Model\" as ds6 storage \"Bastion Logs\" as ds7 storage \"Authorized Keys\" as ds8 ' Processes (Circles for processes using skinparam) rectangle \"API Gateway\" as p4 rectangle \"Bastion\" as p5 rectangle \"Simple Python Web Server\" as p6 ' Data Flows in Production ext2 <--> p4 : Request via HTTPS p5 --> p4 : update p4 <--> p6 : HTTPS p5 --> p6 : update ds6 --> p6 : Load Model p3 --> p5 : SSH p5 --> ds7 : Update Logs ext3 --> p5 : SSH p5 --> ds6 : update ds8 --> p5 : Provide Access ext7 --> p6 : imports } @enduml"
+        }
+      ]
+    },
+    "L2": {
+      "nodes": [],
+      "edges": [],
+      "boundaries": [],
+      "annotations": []
+    },
+    "L3": {
+      "nodes": [],
+      "edges": [],
+      "boundaries": [],
+      "annotations": []
+    },
+    "PQC": {
+      "nodes": [],
+      "edges": [],
+      "boundaries": [],
+      "annotations": []
+    }
+  },
+  "activeLayer": "L1",
+  "idCounters": {
+    "L0": {
+      "node": 0,
+      "edge": 0,
+      "boundary": 0
+    },
+    "L1": {
+      "node": 17,
+      "edge": 21,
+      "boundary": 3
+    },
+    "L2": {
+      "node": 0,
+      "edge": 0,
+      "boundary": 0
+    },
+    "L3": {
+      "node": 0,
+      "edge": 0,
+      "boundary": 0
+    },
+    "PQC": {
+      "node": 0,
+      "edge": 0,
+      "boundary": 0
+    }
+  },
+  "activeFramework": "ALL",
+  "projectMeta": {
+    "name": "Husky AI",
+    "systemName": "",
+    "purpose": "A machine learning system to classify Huskies vs dogs. HuskyAI is a machine learning system designed to classify images and distinguish between huskies and non-huskies. It integrates secure data handling practices with a robust convolutional neural network (CNN) for image recognition. Secure Image Retrieval: HuskyAI uses TLS to securely fetch images from Azure Cognitive Services, ensuring encryption during data transmission and validating the server's authenticity to prevent man-in-the-middle attacks. Data Storage and Access Controls: Azure Blob Storage is used to store datasets, with public access fully blocked. Access is controlled using Role-Based Access Control (rbac) and Attribute-Based Access Control (ABAC) to enforce granular, identity-based permissions. Jupyter Notebooks, which host model development and experimentation, are also secured with rbac and ABAC, preventing unauthorized public access. Developer Authentication: Developers access the system through SSH keys protected by passphrases. This adds an additional layer of security, reducing the likelihood of unauthorized access even if keys are exposed. Model and Dataset Dataset Composition: The dataset comprises approximately 1,300 husky images and 3,000 non-husky images sourced via Bing's image search. Data undergoes manual cleansing and is split into training and validation sets to enhance model performance. Model Design: HuskyAI employs a CNN with: Convolutional layers for feature extraction. Max-pooling layers for dimensionality reduction. Dropout layers to prevent overfitting. Dense layers for final classification. The model is trained with the Adam optimizer and a learning rate of 0.0005, optimized for accuracy and computational efficiency. Security Considerations rbac and ABAC controls across storage and development environments ensure sensitive data and configurations are protected. TLS ensures secure communication channels, preventing eavesdropping or data interception during image retrieval. App",
+    "businessImpact": "",
+    "securityObjectives": "",
+    "assumptions": "[confirmed] All services within the trust boundary validate tokens via Auth Service"
+  },
+  "manualThreats": {
+    "L0": [],
+    "L1": [
+      {
+        "id": "tml-threat-buffer-overflow-image-processing",
+        "framework": "STRIDE",
+        "category": "Buffer overflow in image processing causing remote code execution or DoS",
+        "severity": "High",
+        "description": "An attacker crafts an image to cause buffer overflow in image processing, leading to potential remote code execution, denial of service, and errors.",
+        "importedFrom": {
+          "product": "OWASP Threat Model Library",
+          "externalId": "buffer-overflow-image-processing",
+          "fields": {
+            "threat_persona": "ratimir",
+            "event": "denial of service or remote code execution",
+            "sources": "adversary",
+            "attack_mechanisms": "CAPEC-100 Overflow Buffers",
+            "weaknesses": "CWE-120 Buffer Copy without Checking Size of Input ('Classic Buffer Overflow')",
+            "risks": "web-attacks (likelihood=possible, impact=moderate, score=9, level=high)",
+            "controls": "sandboxing-for-image-processing=suggested/medium; owasp-file-upload-guidelines=suggested/critical"
+          }
+        }
+      },
+      {
+        "id": "tml-threat-supply-chain-attack",
+        "framework": "STRIDE",
+        "category": "Supply chain attack on third-party libraries compromising system outputs",
+        "severity": "High",
+        "description": "An attacker poisons the supply chain of third-party libraries, leading to network or system compromise.",
+        "importedFrom": {
+          "product": "OWASP Threat Model Library",
+          "externalId": "supply-chain-attack",
+          "fields": {
+            "threat_persona": "ratimir",
+            "event": "supply chain attack",
+            "sources": "adversary",
+            "attack_mechanisms": "CAPEC-438 Modification During Manufacture",
+            "weaknesses": "CWE-1104 Use of Unmaintained Third Party Components",
+            "risks": "web-attacks (likelihood=possible, impact=moderate, score=9, level=high)",
+            "controls": "validate-tls-certificate-checks=suggested/critical; sca-and-patching-for-third-party-libraries=suggested/critical"
+          }
+        }
+      },
+      {
+        "id": "tml-threat-image-tampering",
+        "framework": "STRIDE",
+        "category": "Image Tampering",
+        "severity": "Medium",
+        "description": "An attacker tampers with or deletes stored images to impact training or testing results and/or cause denial of service.",
+        "importedFrom": {
+          "product": "OWASP Threat Model Library",
+          "externalId": "image-tampering",
+          "fields": {
+            "threat_persona": "michiko",
+            "event": "Image tampering",
+            "sources": "adversary",
+            "attack_mechanisms": "CAPEC-1 Accessing Functionality Not Properly Constrained by acls",
+            "weaknesses": "CWE-276 Incorrect Default Permissions; CWE-285 Improper Authorization",
+            "risks": "adversarial-attack-on-huskyai (likelihood=unlikely, impact=major, score=8, level=medium)",
+            "controls": "access-control-for-azure-blobs=active/critical; access-logging-for-azure-blob=suggested/high; backup-for-azure-blob-storage=suggested/high; store-and-check-hashes=suggested/high; developer-machine-security=suggested/critical"
+          }
+        }
+      },
+      {
+        "id": "tml-threat-notebook-tampering",
+        "framework": "STRIDE",
+        "category": "Notebook tampering to insert a backdoor",
+        "severity": "Medium",
+        "description": "An attacker modifies a notebook file to insert a backdoor, such as a keylogger or data stealer.",
+        "importedFrom": {
+          "product": "OWASP Threat Model Library",
+          "externalId": "notebook-tampering",
+          "fields": {
+            "threat_persona": "michiko",
+            "event": "notebook tampering",
+            "sources": "adversary",
+            "attack_mechanisms": "CAPEC-1 Accessing Functionality Not Properly Constrained by acls",
+            "weaknesses": "CWE-276 Incorrect Default Permissions; CWE-285 Improper Authorization",
+            "risks": "adversarial-attack-on-huskyai (likelihood=unlikely, impact=major, score=8, level=medium)",
+            "controls": "store-and-check-hashes=suggested/high; jupyter-notebooks-access-control=active/critical; developer-machine-security=suggested/critical"
+          }
+        }
+      },
+      {
+        "id": "tml-threat-model-tampering",
+        "framework": "STRIDE",
+        "category": "Machine learning model tampering causing low accuracy or IP theft",
+        "severity": "Medium",
+        "description": "An attacker or insider modifies or reads persisted model files to steal intellectual property or degrade prediction accuracy.",
+        "importedFrom": {
+          "product": "OWASP Threat Model Library",
+          "externalId": "model-tampering",
+          "fields": {
+            "threat_persona": "michiko",
+            "event": "machine learning model tampering",
+            "sources": "adversary",
+            "attack_mechanisms": "CAPEC-1 Accessing Functionality Not Properly Constrained by acls",
+            "weaknesses": "CWE-276 Incorrect Default Permissions; CWE-285 Improper Authorization",
+            "risks": "adversarial-attack-on-huskyai (likelihood=unlikely, impact=major, score=8, level=medium)",
+            "controls": "access-control-for-azure-blobs=active/critical; access-logging-for-azure-blob=suggested/high; backup-for-azure-blob-storage=suggested/high; store-and-check-hashes=suggested/high; developer-machine-security=suggested/critical"
+          }
+        }
+      },
+      {
+        "id": "tml-threat-perturbation-attack",
+        "framework": "STRIDE",
+        "category": "Image perturbation attack resulting in incorrect classifications",
+        "severity": "Medium",
+        "description": "An attacker uses brute force with random or systematic perturbations to create images that lead to incorrect classifications.",
+        "importedFrom": {
+          "product": "OWASP Threat Model Library",
+          "externalId": "perturbation-attack",
+          "fields": {
+            "threat_persona": "ratimir",
+            "event": "perturbation attack",
+            "sources": "adversary",
+            "attack_mechanisms": "CAPEC-28 Fuzzing",
+            "weaknesses": "CWE-20 Improper Input Validation",
+            "risks": "adversarial-attack-on-huskyai (likelihood=unlikely, impact=major, score=8, level=medium)",
+            "controls": "api-rate-limiting=suggested/high; adversarial-training=suggested/medium; input-filtering=suggested/high; confidence-thresholding=suggested/medium"
+          }
+        }
+      },
+      {
+        "id": "tml-threat-sensitive-image-exposure",
+        "framework": "STRIDE",
+        "category": "Sensitive image exposure due to accidental access",
+        "severity": "Medium",
+        "description": "An attacker or malicious insider gains access to sensitive uploaded images.",
+        "importedFrom": {
+          "product": "OWASP Threat Model Library",
+          "externalId": "sensitive-image-exposure",
+          "fields": {
+            "threat_persona": "michiko",
+            "event": "accidental sensitive data exposure",
+            "sources": "adversary",
+            "attack_mechanisms": "CAPEC-204 Lifting Sensitive Data Embedded in Cache",
+            "weaknesses": "CWE-20 Improper Input Validation",
+            "controls": "in-memory-image-storage=active/medium; memory-access-restrictions=suggested/low; secure-cache-handling=suggested/low; in-memory-data-lifecycle-management=suggested/low"
+          }
+        }
+      },
+      {
+        "id": "tml-threat-ssh-compromise-developer-machine",
+        "framework": "STRIDE",
+        "category": "SSH compromise via stolen credentials from developer machine",
+        "severity": "High",
+        "description": "An attacker compromises a developer machine to steal SSH keys, impersonate users, or escalate privileges.",
+        "importedFrom": {
+          "product": "OWASP Threat Model Library",
+          "externalId": "ssh-compromise-developer-machine",
+          "fields": {
+            "threat_persona": "michiko",
+            "event": "bastion compromise via SSH",
+            "sources": "adversary",
+            "attack_mechanisms": "CAPEC-555 Remote Services with Stolen Credentials",
+            "weaknesses": "CWE-522 Insufficiently Protected Credentials",
+            "risks": "unauthorized-ssh-access (likelihood=possible, impact=severe, score=15, level=high)",
+            "controls": "network-acl-ssh-restrictions=suggested/critical; complex-ssh-passphrases=suggested/medium; developer-machine-security=suggested/critical; ssh-access-logging=active/high"
+          }
+        }
+      },
+      {
+        "id": "tml-threat-ssh-compromise-vulnerability",
+        "framework": "STRIDE",
+        "category": "SSH compromise via open port vulnerability",
+        "severity": "High",
+        "description": "An attacker exploits an open SSH port to escalate privileges or impersonate authorized users.",
+        "importedFrom": {
+          "product": "OWASP Threat Model Library",
+          "externalId": "ssh-compromise-vulnerability",
+          "fields": {
+            "threat_persona": "ratimir",
+            "event": "bastion compromise via SSH",
+            "sources": "adversary",
+            "attack_mechanisms": "CAPEC-300 Port Scanning",
+            "weaknesses": "CWE-200 Exposure of Sensitive Information to an Unauthorized Actor",
+            "risks": "unauthorized-ssh-access (likelihood=possible, impact=severe, score=15, level=high)",
+            "controls": "network-acl-ssh-restrictions=suggested/critical; ssh-access-logging=active/high; bastion-host-patching-hardening=suggested/critical"
+          }
+        }
+      }
+    ],
+    "L2": [],
+    "L3": [],
+    "PQC": []
+  },
+  "controlStatuses": {
+    "tml-threat-buffer-overflow-image-processing": {
+      "status": "required",
+      "note": "Implement sandboxing for image processing（suggested / medium）, Follow OWASP Cheat Sheet for File Upload（suggested / critical）",
+      "at": 1748390400000
+    },
+    "tml-threat-supply-chain-attack": {
+      "status": "required",
+      "note": "Validate TLS usage and certificate checks are in place（suggested / critical）, SCA scanning and patching（suggested / critical）",
+      "at": 1748390400000
+    },
+    "tml-threat-image-tampering": {
+      "status": "required",
+      "note": "Ensure appropriate access control and authorization for any Azure Blob storage（active / critical）, Have access logging in place for Azure Blob storage（suggested / high）, Ensure backups for Azure Blob storage with different credentials（suggested / high）, Store hashes and validate integrity of images, jupyter notebooks and the machine learning models（suggested / high）, Developer machine endpoint security - EDR and posture management（suggested / critical）",
+      "at": 1748390400000
+    },
+    "tml-threat-notebook-tampering": {
+      "status": "required",
+      "note": "Store hashes and validate integrity of images, jupyter notebooks and the machine learning models（suggested / high）, Ensure appropriate access control and authorization in place for the Jupyter Notebooks（active / critical）, Developer machine endpoint security - EDR and posture management（suggested / critical）",
+      "at": 1748390400000
+    },
+    "tml-threat-model-tampering": {
+      "status": "required",
+      "note": "Ensure appropriate access control and authorization for any Azure Blob storage（active / critical）, Have access logging in place for Azure Blob storage（suggested / high）, Ensure backups for Azure Blob storage with different credentials（suggested / high）, Store hashes and validate integrity of images, jupyter notebooks and the machine learning models（suggested / high）, Developer machine endpoint security - EDR and posture management（suggested / critical）",
+      "at": 1748390400000
+    },
+    "tml-threat-perturbation-attack": {
+      "status": "required",
+      "note": "Rate Limiting（suggested / high）, Adversarial Training（suggested / medium）, Input Filtering（suggested / high）, Confidence Thresholding（suggested / medium）",
+      "at": 1748390400000
+    },
+    "tml-threat-sensitive-image-exposure": {
+      "status": "required",
+      "note": "The uploaded images are saved in memory - difficult to access（active / medium）, Memory access restrictions（suggested / low）, Secure cache-handling（suggested / low）, In-memory data lifecycle management（suggested / low）",
+      "at": 1748390400000
+    },
+    "tml-threat-ssh-compromise-developer-machine": {
+      "status": "required",
+      "note": "Use network-level access control lists (acls) to limit SSH access to specific IP ranges（suggested / critical）, Require passphrases for SSH private keys to be complex（suggested / medium）, Developer machine endpoint security - EDR and posture management（suggested / critical）, Configure logging for all SSH access attempts（active / high）",
+      "at": 1748390400000
+    },
+    "tml-threat-ssh-compromise-vulnerability": {
+      "status": "required",
+      "note": "Use network-level access control lists (acls) to limit SSH access to specific IP ranges（suggested / critical）, Configure logging for all SSH access attempts（active / high）, Ensure the Bastion host is patched and hardened（suggested / critical）",
+      "at": 1748390400000
+    }
+  },
+  "updatedAt": 1796908144986
+}

@@ -594,6 +594,43 @@ verbatim.
                   data/threat-library/api-platform.yaml
 
 ================================================================================
+Bundled sample threat models (converted from third-party work)
+================================================================================
+
+OWASP Threat Model Library
+https://github.com/OWASP/www-project-threat-model-library
+Copyright (c) 2025 Threat Model Library Team
+Licensed under the MIT License.
+
+Location: guide/templates/owasp-tml-*.json
+The six threat models published in the library (upstream commit f1f60cc,
+2026-12-02) were converted to the CyberRiskScape project format with the
+`import-tml` command. Their text (names, descriptions, threats, controls) is
+the work of the original contributors. Component types and trust-boundary
+kinds were assigned during conversion (data/import-maps/tml.yaml), and the
+layout was generated. The models describe third-party products as their
+contributors modeled them; they are not statements by those vendors or by this
+project.
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+================================================================================
 Runtime dependencies
 ================================================================================
 

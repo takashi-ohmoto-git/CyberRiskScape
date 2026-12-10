@@ -31,6 +31,7 @@ import {
 import {
   runImportKong,
   runImportTm7,
+  runImportTml,
   runImportKongctl,
   runImportRepo,
   runImportProwler,
@@ -240,6 +241,9 @@ const COMMANDS = new Map<string, (values: CliValues, positionals: string[]) => v
   }],
   ['import-tm7', (values, positionals) => {
     runImportTm7(values, positionals);
+  }],
+  ['import-tml', (values, positionals) => {
+    runImportTml(values, positionals);
   }],
   ['migration-report', (values, positionals) => {
     runMigrationReport(values, positionals);

@@ -1,0 +1,126 @@
+# OWASP Threat Model Library（スキーマ v1.0.2）の JSON → CyberRiskScape の型の対応表。
+#
+# Threat Model Library の component には型が無く（題名と説明だけ）、actor・data_store も大まかな種別しか持たない。
+# そのため取り込みは次の方針とする（2026-12-10 ユーザー決定）。
+#   - 題名や説明から型を推測しない。既定は DFD の基本の型（generic）に置き、「型を確認」の印を付ける。
+#   - 実物のモデルだけ、人が確かめた型を `models` に書いて上書きする（scope.title の完全一致で引く）。
+#   - `models` には確かな型だけを寄せる。迷うものは書かない（基本の型のまま要確認にする）。
+#     型を寄せると当たる脅威ルールが変わるため（one stencil, one element）。
+#   - 認証は控えめに寄せる（方式の強さが分からないものは Password）。複数の方式があるときは弱い側を採る。
+#
+# 出典:
+#   - https://github.com/OWASP/www-project-threat-model-library のスキーマ v1.0.2（threat-model.schema.json）。
+#     認証の方式の列挙（authentication-method）を参照した。確認日 2026-12-10、上流コミット f1f60cc。
+#   - 列挙値の名前の参照のみで、ライブラリの説明文・モデルの本文は転載していない。
+#
+# SPDX-License-Identifier: Apache-2.0
+
+schemaVersion: 1
+
+# 対応表に無い要素の既定。
+generic:
+  actor: { node: EXTERNAL_ENTITY }
+  component: { node: PROCESS }
+  data_store: { node: DATA_STORE }
+  zone: { boundary: { type: RECT, trustLevel: Internal } }
+
+# 認証の方式 → 線の auth。上が弱い。境界に複数の方式があるときは、この並びで最初に当たるもの（弱い側）を採る。
+authMethods:
+  - { method: none, auth: None }
+  - { method: password, auth: Password }
+  - { method: otp, auth: Password }
+  - { method: challenge_response, auth: Password }
+  - { method: social, auth: Password }
+  - { method: sso, auth: Password }
+  - { method: biometrics, auth: Password }
+  - { method: token, auth: Token }
+  - { method: public_key, auth: Certificate }
+
+# モデル別の上書き（scope.title の完全一致で引く）。書き方:
+#   - scopeTitle: "Example"
+#     elements:            # 種類ごとに symbolic_name → 型 ID
+#       actors: { some-actor: USER }
+#       components: { web: FRONT_END_SERVER }
+#       data_stores: { db: DATABASE }
+#     zones:               # symbolic_name → 境界
+#       prod: { type: ROUNDED, macroTrust: Security Zone }
+#
+# 下の 6 件は、OWASP Threat Model Library が公開しているモデル（上流コミット f1f60cc、2026-12-02）を読んで型を当てたもの
+# （2026-12-10）。役割がはっきり一致する要素だけを寄せ、製品の内部の部品・役割の広いサービスは基本の型のままにしている。
+# ゾーンは、インターネットと外部の組織を RECT（Internet）、組織の内側を ROUNDED（Security Zone）にした。
+models:
+  - scopeTitle: "Husky AI"
+    elements:
+      actors: { engineer: USER, infrastructure-admin: USER }
+      components: { web-service: FRONT_END_SERVER, api-gateway: GATEWAY, bastion: BASTION }
+      data_stores:
+        training-images-blob: STORAGE
+        ml-models-blob: STORAGE
+        api-key-storage: SECRETS_VAULT
+        secret-key-storage: SECRETS_VAULT
+        bastion-logs-storage: SIEM
+    zones:
+      prod-zone: { type: ROUNDED, macroTrust: Security Zone }
+      experimental-zone: { type: ROUNDED, macroTrust: Security Zone }
+      public: { type: RECT, trustLevel: Internet }
+
+  - scopeTitle: "HashiCorp Vault"
+    elements:
+      actors: { platform-engineer: USER, developer: USER, app-user: USER }
+      components:
+        vpn-gateway: VPN_GATEWAY
+        aws-lb: LOAD_BALANCER
+        eks-cluster: CONTAINER_PLATFORM
+        vault-ha-statefulset: SECRETS_VAULT
+        vault-api: BACKEND_API
+    zones:
+      public: { type: RECT, trustLevel: Internet }
+      aws-vpc: { type: ROUNDED, macroTrust: Security Zone }
+      eks-cluster: { type: ROUNDED, macroTrust: Security Zone }
+      k8s-namespace-vault: { type: ROUNDED, macroTrust: Security Zone }
+
+  - scopeTitle: "Kata Containers — Hardware Virtualisation Isolation Layer"
+    elements:
+      actors: { container-user: USER }
+      components: { vmm-hypervisor: HYPERVISOR, cri-runtime: CONTAINER_PLATFORM }
+    zones:
+      workload: { type: ROUNDED, macroTrust: Security Zone }
+      guest-userspace: { type: ROUNDED, macroTrust: Security Zone }
+      host-userspace: { type: ROUNDED, macroTrust: Security Zone }
+      host-kernel: { type: ROUNDED, macroTrust: Security Zone }
+
+  - scopeTitle: "DevArmor-Forge App Integration"
+    elements:
+      actors: { jira-developer: USER }
+      components:
+        jira-rest-api: SAAS
+        confluence-api: SAAS
+        api-gateway-authorizer: GATEWAY
+        fastapi-service: BACKEND_API
+      data_stores: { secrets-manager-store: SECRETS_VAULT, postgres-core-db: DATABASE }
+    zones:
+      public-internet: { type: RECT, trustLevel: Internet }
+      atlassian-saas: { type: RECT, trustLevel: Internet }
+      devarmor-backend: { type: ROUNDED, macroTrust: Security Zone }
+
+  - scopeTitle: "Ephemeral Browser Isolation Platform"
+    elements:
+      actors: { end-user: USER, platform-admin: USER }
+      components: { api-gateway: GATEWAY, container-runtime: CONTAINER_PLATFORM }
+      data_stores: { audit-log-store: SIEM, user-credential-store: SECRETS_VAULT }
+    zones:
+      user-endpoint: { type: RECT, trustLevel: Internet }
+      control-plane: { type: ROUNDED, macroTrust: Security Zone }
+      container-runtime: { type: ROUNDED, macroTrust: Security Zone }
+      streaming-layer: { type: ROUNDED, macroTrust: Security Zone }
+      public-internet: { type: RECT, trustLevel: Internet }
+
+  - scopeTitle: "Electrum Wallet + Exchange + Blockchain Integration"
+    elements:
+      actors: { actor-user: USER }
+      components: { comp-exchange-website: FRONT_END_SERVER, comp-exchange-api: BACKEND_API }
+      data_stores: { store-mysql-config: DATABASE, store-mongodb: DATABASE }
+    zones:
+      tz-user-device: { type: RECT, trustLevel: Internet }
+      tz-internet: { type: RECT, trustLevel: Internet }
+      tz-exchange-internal: { type: ROUNDED, macroTrust: Security Zone }

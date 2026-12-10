@@ -82,6 +82,7 @@ import { MAX_FINDINGS } from '../../core/model/types';
 import { kongToLayer } from '../../features/kong-import/kongToLayer';
 import { layerToProject } from '../../features/kong-import/toProject';
 import { tm7ToProject } from '../../features/tm7-import/tm7ToProject';
+import { tmlToProject } from '../../features/tml-import/tmlToProject';
 import { kongctlToLayer } from '../../features/kongctl-import/kongctlToLayer';
 import { collectRepo } from '../../features/repo-import/collectRepo';
 import { repoToLayer } from '../../features/repo-import/repoToLayer';
@@ -199,6 +200,44 @@ ${USAGE}`);
     const { report, tmtCount } = buildMigrationReportFor(result.project, locale);
     writeFileSync(values.report, renderMigrationReportMarkdown(report, (k, p) => translate(k, locale, p)), 'utf-8');
     process.stderr.write(`移行レポートを出力しました: ${values.report}（TMT の脅威 ${tmtCount} 件）
+`);
+  }
+}
+
+/**
+ * `import-tml`：OWASP Threat Model Library（スキーマ v1.0.2）の JSON を、構成図・手動脅威・対策の状況を含む
+ * プロジェクト JSON（移行用）に変換して出力する。脅威の判定はしない（`analyze` が改めて出す）。
+ */
+export function runImportTml(values: CliValues, positionals: string[]): void {
+  const file = positionals[1];
+  if (!file) {
+    fail(`入力ファイルを指定してください。
+
+${USAGE}`);
+  }
+  const locale = parseEnum(values.locale, LOCALES, 'locale') ?? 'ja';
+  setLocale(locale);
+
+  let text: string;
+  try {
+    text = readFileSync(file, 'utf-8');
+  } catch (e) {
+    fail(`ファイルを読み込めません: ${file}（${e instanceof Error ? e.message : String(e)}）`);
+  }
+  const result = tmlToProject(text);
+  if (!result.ok) fail(result.error);
+
+  writeOutput(JSON.stringify(result.project, null, 2), values.out);
+  const s = result.summary;
+  process.stderr.write(
+    `Threat Model Library を取り込みました（ノード ${s.nodes} / 線 ${s.edges} / 境界 ${s.boundaries} / 注釈 ${s.annotations} / 脅威 ${s.threats} / 対策の状況 ${s.controlStatuses}）
+`,
+  );
+  if (s.review.length > 0) {
+    const reasons = { unmappedType: '型を確認', unmappedZone: '境界を確認', danglingFlow: '線をつなぎ直す' } as const;
+    process.stderr.write(`要確認 ${s.review.length} 件:
+`);
+    for (const r of s.review) process.stderr.write(`  [${r.layer}] ${r.label}: ${reasons[r.reason]}
 `);
   }
 }

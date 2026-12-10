@@ -512,6 +512,14 @@ const CASES: Case[] = [
     json: hasLayers,
   },
   {
+    command: 'import-tml',
+    args: () => [F('tml-import/__fixtures__/example-threat-model.json'), '--out', out('tml.json')],
+    exit: 0,
+    outFile: 'tml.json',
+    stderrContains: ['Threat Model Library を取り込みました'],
+    json: hasLayers,
+  },
+  {
     command: 'migration-report',
     args: () => [SAMPLE, '--out', out('migration.md')],
     exit: 0,

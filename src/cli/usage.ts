@@ -12,6 +12,7 @@ export const USAGE = `使い方:
   import-kong <kong.yaml> [options]
   import-kongctl <kongctl.yaml> [options]
   import-tm7 <file.tm7> [options]
+  import-tml <file.json> [options]
   migration-report <project.json> [options]
   import-repo <dir> [options]
   import-prowler <project.json> --ocsf <file> [options]
@@ -157,6 +158,10 @@ import-tm7 のオプション（Microsoft Threat Modeling Tool の .tm7 から�
   --locale <ja|en>                              ノード名・説明の言語（既定: ja）
   --out <file>                                  出力先ファイル（既定: 標準出力）
   --report <file>                               移行レポート（Markdown。migration-report と同じ内容）も出力
+
+import-tml のオプション（OWASP Threat Model Library（スキーマ v1.0.2）の JSON から、構成図・脅威・対策の状況を含むプロジェクト JSON を出力。移行用。型は推測せず基本の型で取り込む）:
+  --locale <ja|en>                              ノード名・説明の言語（既定: ja）
+  --out <file>                                  出力先ファイル（既定: 標準出力）
 
 migration-report のオプション（TMT から取り込んだ脅威と、検出した脅威の重なりと差。import-tm7 の出力に使う。framework は ALL 固定）:
   --format <md|json>                            出力形式（既定: md）

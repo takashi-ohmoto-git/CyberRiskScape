@@ -1,0 +1,208 @@
+{
+  "$schema": "https://github.com/OWASP/www-project-threat-model-library/blob/v1.0.2/threat-model.schema.json",
+  "version": "1.0",
+  "scope": {
+    "title": "Example Shop",
+    "description": "架空の小さな注文受付システム（テスト用）。",
+    "business_criticality": "moderate",
+    "data_sensitivity": ["pii", "fin"],
+    "exposure": "external",
+    "tier": "important"
+  },
+  "description": "テスト用の架空モデル。実在のシステムとは関係ありません。",
+  "frozen": false,
+  "reviewed_at": "2026-01-15",
+  "repo_link": "https://example.com/repo",
+  "diagrams": [
+    {
+      "title": "Overview",
+      "type": "mermaid",
+      "link": "https://example.com/diagram",
+      "source": "graph LR\n  customer --> web\n  web --> api"
+    }
+  ],
+  "trust_zones": [
+    { "symbolic_name": "internet", "title": "Internet", "description": "公開側のゾーン。" },
+    { "symbolic_name": "app", "title": "Application", "description": "アプリケーション側のゾーン。" }
+  ],
+  "trust_boundaries": [
+    {
+      "trust_zone_a": "internet",
+      "trust_zone_b": "app",
+      "access_control_methods": ["rbac"],
+      "authentication_methods": ["token", "password"],
+      "access_token_expires": true,
+      "access_token_ttl": 900,
+      "can_user_logout": true
+    }
+  ],
+  "actors": [
+    {
+      "symbolic_name": "customer",
+      "title": "Customer",
+      "description": "注文する利用者。",
+      "type": "user",
+      "permissions": "own orders",
+      "trust_zone": "internet"
+    }
+  ],
+  "components": [
+    {
+      "symbolic_name": "web",
+      "title": "Web Frontend",
+      "description": "利用者向けの画面。",
+      "trust_zone": "app",
+      "repo_link": "https://example.com/web"
+    },
+    {
+      "symbolic_name": "api",
+      "title": "Order API",
+      "description": "注文を処理する API。",
+      "parent_component": "web",
+      "trust_zone": "app"
+    }
+  ],
+  "data_stores": [
+    {
+      "symbolic_name": "db",
+      "title": "Orders DB",
+      "description": "注文を保管する。",
+      "type": "sql",
+      "vendor": "Example Vendor",
+      "product": "ExampleSQL",
+      "trust_zone": "app"
+    }
+  ],
+  "data_sets": [
+    {
+      "symbolic_name": "orders",
+      "title": "Orders",
+      "description": "注文の記録。",
+      "placements": [{ "data_store": "db", "encrypted": false }],
+      "data_sensitivity": ["pii"],
+      "access_control_methods": ["rbac"],
+      "record_count": 1000
+    }
+  ],
+  "data_flows": [
+    {
+      "symbolic_name": "flow-request",
+      "title": "Place order",
+      "description": "利用者が注文を送る。",
+      "source": { "type": "actor", "object": "customer" },
+      "destination": { "type": "component", "object": "web" },
+      "has_sensitive_data": true,
+      "encrypted": true
+    },
+    {
+      "symbolic_name": "flow-api",
+      "title": "Call API",
+      "description": "画面から API を呼ぶ。",
+      "source": { "type": "component", "object": "web" },
+      "destination": { "type": "component", "object": "api" },
+      "has_sensitive_data": true,
+      "encrypted": true
+    },
+    {
+      "symbolic_name": "flow-db",
+      "title": "Write order",
+      "description": "API が注文を保存する。",
+      "source": { "type": "component", "object": "api" },
+      "destination": { "type": "data-store", "object": "db" },
+      "has_sensitive_data": true,
+      "encrypted": false
+    }
+  ],
+  "assumptions": [
+    {
+      "description": "内部の通信は信頼できるネットワークで行う。",
+      "topics": ["network"],
+      "validity": "unconfirmed"
+    }
+  ],
+  "threat_personas": [
+    {
+      "symbolic_name": "outsider",
+      "title": "External attacker",
+      "description": "インターネットからの攻撃者。",
+      "is_person": true,
+      "skill_level": "engineer",
+      "access_level": "anonymous",
+      "malicious_intent": true,
+      "applicability_to_org": "high"
+    }
+  ],
+  "threats": [
+    {
+      "symbolic_name": "sql-injection",
+      "title": "SQL injection via order fields",
+      "description": "注文の入力欄から SQL を注入される。",
+      "components_affected": ["api"],
+      "threat_persona": "outsider",
+      "event": "入力値が検証されずにクエリへ渡る",
+      "sources": ["adversary"],
+      "attack_mechanisms": [{ "capec_id": 66, "capec_title": "SQL Injection" }],
+      "weaknesses": [{ "cwe_id": 89, "cwe_title": "SQL Injection" }]
+    },
+    {
+      "symbolic_name": "session-theft",
+      "title": "Session theft",
+      "description": "セッションの識別子が盗まれる。",
+      "components_affected": ["web"],
+      "threat_persona": "outsider",
+      "event": "識別子が漏えいする",
+      "sources": ["adversary", "human_error"]
+    },
+    {
+      "symbolic_name": "storage-failure",
+      "title": "Storage failure",
+      "description": "保管先の障害でデータを失う。",
+      "threat_persona": "outsider",
+      "event": "ディスクが壊れる",
+      "sources": ["failure"]
+    }
+  ],
+  "controls": [
+    {
+      "symbolic_name": "param-queries",
+      "title": "Parameterized queries",
+      "description": "プレースホルダを使う。",
+      "threats": ["sql-injection"],
+      "status": "active",
+      "priority": "high"
+    },
+    {
+      "symbolic_name": "waf",
+      "title": "WAF rules",
+      "description": "WAF で入力を検査する。",
+      "threats": ["sql-injection"],
+      "status": "approved",
+      "priority": "medium"
+    },
+    {
+      "symbolic_name": "short-sessions",
+      "title": "Short session lifetime",
+      "description": "寿命を短くする。",
+      "threats": ["session-theft"],
+      "status": "wont_do",
+      "priority": "low",
+      "trust_boundary": { "trust_zone_a": "internet", "trust_zone_b": "app" }
+    }
+  ],
+  "risks": [
+    {
+      "symbolic_name": "risk-injection",
+      "title": "Injection risk",
+      "description": "注入による漏えい。",
+      "threats": ["sql-injection"],
+      "likelihood": "likely",
+      "impact": "major",
+      "impact_description": "顧客情報が漏れる。",
+      "score": 16,
+      "level": "high"
+    }
+  ],
+  "extensions": {
+    "example.com/shop": { "owner": "team-a" }
+  }
+}

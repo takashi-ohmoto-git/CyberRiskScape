@@ -20,6 +20,7 @@ import { kongctlToLayer, type KongctlImportSummary } from '../../features/kongct
 import { conjurToLayer, type ConjurImportSummary } from '../../features/conjur-import/conjurToLayer';
 import { shodanToLayer, type ShodanImportSummary } from '../../features/shodan-import/shodanToLayer';
 import { tm7ToProject, type Tm7ImportSummary } from '../../features/tm7-import/tm7ToProject';
+import { tmlToProject, type TmlImportSummary } from '../../features/tml-import/tmlToProject';
 import { EMPTY_LAYER, type LayerData } from '../../core/model/types';
 import { scopesentryToLayer, type ScopesentryImportSummary } from '../../features/scopesentry-import/scopesentryToLayer';
 
@@ -63,6 +64,7 @@ export function TemplateModal() {
   const [shodanSummary, setShodanSummary] = useState<ShodanImportSummary | null>(null);
   const [scopesentrySummary, setScopesentrySummary] = useState<ScopesentryImportSummary | null>(null);
   const [tm7Summary, setTm7Summary] = useState<Tm7ImportSummary | null>(null);
+  const [tmlSummary, setTmlSummary] = useState<TmlImportSummary | null>(null);
   /** 既存要素ありの置換に対するインライン確認待ち（ブラウザダイアログを使わない方針）。 */
   const [confirming, setConfirming] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
@@ -72,6 +74,7 @@ export function TemplateModal() {
   const shodanInputRef = useRef<HTMLInputElement>(null);
   const scopesentryInputRef = useRef<HTMLInputElement>(null);
   const tm7InputRef = useRef<HTMLInputElement>(null);
+  const tmlInputRef = useRef<HTMLInputElement>(null);
 
   const activeCount = nodes.length + edges.length + boundaries.length;
 
@@ -92,6 +95,7 @@ export function TemplateModal() {
     setShodanSummary(null);
     setScopesentrySummary(null);
     setTm7Summary(null);
+    setTmlSummary(null);
     setConfirming(false);
   }, [isOpen, projectName, activeLayer]);
 
@@ -125,6 +129,7 @@ export function TemplateModal() {
     setShodanSummary(null);
     setScopesentrySummary(null);
     setTm7Summary(null);
+    setTmlSummary(null);
     setConfirming(false);
   };
 
@@ -137,6 +142,7 @@ export function TemplateModal() {
     setShodanSummary(null);
     setScopesentrySummary(null);
     setTm7Summary(null);
+    setTmlSummary(null);
     setImportedFileName(file.name);
     setConfirming(false);
   };
@@ -150,6 +156,7 @@ export function TemplateModal() {
     setShodanSummary(null);
     setScopesentrySummary(null);
     setTm7Summary(null);
+    setTmlSummary(null);
     setImportedFileName(file.name);
     setConfirming(false);
   };
@@ -163,6 +170,7 @@ export function TemplateModal() {
     setShodanSummary(null);
     setScopesentrySummary(null);
     setTm7Summary(null);
+    setTmlSummary(null);
     setImportedFileName(file.name);
     setConfirming(false);
   };
@@ -180,6 +188,7 @@ export function TemplateModal() {
     setShodanSummary(result.ok ? result.summary : null);
     setScopesentrySummary(null);
     setTm7Summary(null);
+    setTmlSummary(null);
     setKongSummary(null);
     setKongctlSummary(null);
     setConjurSummary(null);
@@ -192,6 +201,7 @@ export function TemplateModal() {
     setParsed(result);
     setScopesentrySummary(result.ok ? result.summary : null);
     setTm7Summary(null);
+    setTmlSummary(null);
     setShodanSummary(null);
     setKongSummary(null);
     setKongctlSummary(null);
@@ -211,6 +221,28 @@ export function TemplateModal() {
       setParsed(result);
     }
     setTm7Summary(result.ok ? result.summary : null);
+    setTmlSummary(null);
+    setKongSummary(null);
+    setKongctlSummary(null);
+    setConjurSummary(null);
+    setShodanSummary(null);
+    setScopesentrySummary(null);
+    setImportedFileName(file.name);
+    setConfirming(false);
+  };
+
+  const handleTmlFile = async (file: File) => {
+    const result = tmlToProject(await file.text());
+    if (result.ok) {
+      const project = result.project;
+      // 表示用の件数だけに使う（適用は project 全体を hydrate する）
+      const layer = (project.layers?.[project.activeLayer ?? 'L1'] as unknown as LayerData | undefined) ?? EMPTY_LAYER;
+      setParsed({ ok: true, name: project.projectMeta?.name || file.name.replace(/\.json$/i, ''), layer, project });
+    } else {
+      setParsed(result);
+    }
+    setTmlSummary(result.ok ? result.summary : null);
+    setTm7Summary(null);
     setKongSummary(null);
     setKongctlSummary(null);
     setConjurSummary(null);
@@ -499,6 +531,28 @@ export function TemplateModal() {
               {t('project.templateModal.selectTm7')}
             </button>
 
+            <p className="text-xs text-slate-400 leading-relaxed">
+              {t('project.templateModal.tmlIntro')}
+            </p>
+            <input
+              ref={tmlInputRef}
+              type="file"
+              accept=".json"
+              className="hidden"
+              onChange={(e) => {
+                const file = e.target.files?.[0];
+                if (file) void handleTmlFile(file);
+                e.target.value = '';
+              }}
+            />
+            <button
+              onClick={() => tmlInputRef.current?.click()}
+              className="flex items-center justify-center gap-2 px-4 py-3 text-xs font-bold uppercase tracking-wider bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 rounded-lg transition-colors"
+            >
+              <Upload size={14} />
+              {t('project.templateModal.selectTml')}
+            </button>
+
             {importedFileName && parsed && (
               <div className="rounded-lg border border-slate-700 bg-slate-800/60 p-3 text-xs">
                 <p className="text-slate-500 mb-1 truncate">{importedFileName}</p>
@@ -535,6 +589,25 @@ export function TemplateModal() {
                       <span className="block text-slate-400 mt-1">
                         {t('project.templateModal.scopesentryStats', { ...scopesentrySummary })}
                       </span>
+                    )}
+                    {tmlSummary && (
+                      <>
+                        <span className="block text-slate-400 mt-1">
+                          {t('project.templateModal.tmlStats', {
+                            nodes: tmlSummary.nodes,
+                            edges: tmlSummary.edges,
+                            boundaries: tmlSummary.boundaries,
+                            annotations: tmlSummary.annotations,
+                            threats: tmlSummary.threats,
+                            controlStatuses: tmlSummary.controlStatuses,
+                          })}
+                        </span>
+                        {tmlSummary.review.length > 0 && (
+                          <span className="block text-amber-300 mt-1">
+                            {t('project.templateModal.tmlReview', { count: tmlSummary.review.length })}
+                          </span>
+                        )}
+                      </>
                     )}
                     {tm7Summary && (
                       <>

@@ -1,0 +1,873 @@
+{
+  "schemaVersion": 1,
+  "appVersion": "0.8.1",
+  "layers": {
+    "L0": {
+      "nodes": [],
+      "edges": [],
+      "boundaries": [],
+      "annotations": []
+    },
+    "L1": {
+      "nodes": [
+        {
+          "id": "tml-actor-app-user",
+          "type": "USER",
+          "x": 76,
+          "y": 80,
+          "label": "End User of Client Application",
+          "description": "An end user (internal employee or external customer) who interacts with an application that relies on Vault for secrets management or cryptographic operations.\n[TML] 種類: actor（app-user）\n[TML] 属性: type = user / permissions = Indirect access to Vault-protected resources through the client application; cannot interact with Vault directly.",
+          "seq": 1
+        },
+        {
+          "id": "tml-actor-platform-engineer",
+          "type": "USER",
+          "x": 436,
+          "y": 80,
+          "label": "Platform Engineer",
+          "description": "Responsible for deploying, operating, and maintaining the Vault cluster. Manages HA configuration, upgrades, storage backends, and operational tasks like initialization, unseal, and monitoring.\n[TML] 種類: actor（platform-engineer）\n[TML] 属性: type = engineer / permissions = Deploy and upgrade Vault; configure Raft or Consul storage; perform initialization and unseal operations; enable/disable auth and secrets engines; monitor health and performance.",
+          "seq": 2
+        },
+        {
+          "id": "tml-actor-developer",
+          "type": "USER",
+          "x": 636,
+          "y": 80,
+          "label": "Application Developer",
+          "description": "A developer who builds and maintains applications that consume secrets from Vault. In this scenario, developers also have access to the Kubernetes cluster where Vault is deployed, as well as Vault audit logs. This gives them significant power to access, modify, and observe secret-related operations.\n[TML] 種類: actor（developer）\n[TML] 属性: type = engineer / permissions = Push and retrieve secrets; configure application roles for development; read Vault audit logs; access the Kubernetes cluster including the Vault namespace, which may allow tampering with Vault pods, services, or Raft storage.",
+          "seq": 3
+        },
+        {
+          "id": "tml-component-vpn-gateway",
+          "type": "VPN_GATEWAY",
+          "x": 836,
+          "y": 80,
+          "label": "VPN Gateway",
+          "description": "Provides secure entry for engineers and developers into the AWS VPC hosting Vault.\n[TML] 種類: component（vpn-gateway）",
+          "seq": 4
+        },
+        {
+          "id": "tml-component-aws-lb",
+          "type": "LOAD_BALANCER",
+          "x": 436,
+          "y": 240,
+          "label": "AWS Load Balancer",
+          "description": "DMZ load balancer that forwards client requests over TLS to the Vault Kubernetes Service endpoint.\n[TML] 種類: component（aws-lb）\n[TML] 属性: repo_link = https://github.com/hashicorp/vault",
+          "seq": 5
+        },
+        {
+          "id": "tml-component-vault-auto-unseal",
+          "type": "PROCESS",
+          "x": 644,
+          "y": 232,
+          "label": "Vault Auto-Unseal (Cloud KMS Integration)",
+          "description": "Integration with external Key Management Services (AWS KMS, GCP KMS, Azure Key Vault) to automate the unseal process.\n[TML] 種類: component（vault-auto-unseal）\n[TML] 属性: repo_link = https://github.com/hashicorp/vault\n[TML] 要確認：型を推測できないため PROCESS として取り込みました（基本の型）。実態に合う型に変えてください。",
+          "seq": 6
+        },
+        {
+          "id": "tml-store-cloud-kms",
+          "type": "DATA_STORE",
+          "x": 836,
+          "y": 240,
+          "label": "Cloud KMS for Auto-Unseal",
+          "description": "External Key Management Service used by Vault for auto-unseal operations and master key encryption.\n[TML] 種類: data store（cloud-kms）\n[TML] 属性: type = key_value / vendor = AWS / product = AWS KMS\n[TML] データセット: Vault Master Key and Unseal Keys（data_sensitivity = cred / access_control_methods = acl,rbac / record_count = 5 / encrypted = true）\n[TML] 要確認：型を推測できないため DATA_STORE として取り込みました（基本の型）。実態に合う型に変えてください。",
+          "seq": 7
+        },
+        {
+          "id": "tml-component-eks-cluster",
+          "type": "CONTAINER_PLATFORM",
+          "x": 1196,
+          "y": 80,
+          "label": "Amazon EKS Cluster",
+          "description": "Managed Kubernetes control plane and worker nodes that run the Vault namespace.\n[TML] 種類: component（eks-cluster）",
+          "seq": 8
+        },
+        {
+          "id": "tml-component-k8s-service-vault-internal",
+          "type": "PROCESS",
+          "x": 1564,
+          "y": 72,
+          "label": "Kubernetes Service: vault-internal",
+          "description": "Cluster-internal service endpoint that routes traffic from the AWS Load Balancer to Vault pods.\n[TML] 種類: component（k8s-service-vault-internal）\n[TML] 要確認：型を推測できないため PROCESS として取り込みました（基本の型）。実態に合う型に変えてください。",
+          "seq": 9
+        },
+        {
+          "id": "tml-component-vault-ha-statefulset",
+          "type": "SECRETS_VAULT",
+          "x": 1756,
+          "y": 80,
+          "label": "Vault HA Deployment (StatefulSet)",
+          "description": "Vault pods (1 active leader, 2 standbys) running in high availability mode and exposing the Vault API.\n[TML] 種類: component（vault-ha-statefulset）",
+          "seq": 10
+        },
+        {
+          "id": "tml-component-vault-auth-methods",
+          "type": "PROCESS",
+          "x": 1964,
+          "y": 72,
+          "label": "Vault Authentication Methods",
+          "description": "Pluggable authentication backends (e.g., AppRole, Kubernetes, AWS IAM, OIDC) that validate identities and issue scoped Vault tokens.\n[TML] 種類: component（vault-auth-methods）\n[TML] 属性: repo_link = https://github.com/hashicorp/vault\n[TML] 要確認：型を推測できないため PROCESS として取り込みました（基本の型）。実態に合う型に変えてください。",
+          "seq": 11
+        },
+        {
+          "id": "tml-component-vault-secret-engines",
+          "type": "PROCESS",
+          "x": 1564,
+          "y": 232,
+          "label": "Vault Secret Engines",
+          "description": "Pluggable backends for secrets management and cryptographic operations, including KV, PKI, Transit, Database, and dynamic secrets engines.\n[TML] 種類: component（vault-secret-engines）\n[TML] 属性: repo_link = https://github.com/hashicorp/vault\n[TML] 要確認：型を推測できないため PROCESS として取り込みました（基本の型）。実態に合う型に変えてください。",
+          "seq": 12
+        },
+        {
+          "id": "tml-component-vault-audit-devices",
+          "type": "PROCESS",
+          "x": 1764,
+          "y": 232,
+          "label": "Vault Audit Devices",
+          "description": "Configured audit sinks (file, syslog, socket, etc.) that record all requests and responses for security and compliance monitoring.\n[TML] 種類: component（vault-audit-devices）\n[TML] 属性: repo_link = https://github.com/hashicorp/vault\n[TML] 要確認：型を推測できないため PROCESS として取り込みました（基本の型）。実態に合う型に変えてください。",
+          "seq": 13
+        },
+        {
+          "id": "tml-component-vault-api",
+          "type": "BACKEND_API",
+          "x": 1956,
+          "y": 240,
+          "label": "Vault API",
+          "description": "The HTTP API exposed by Vault pods on port 8200. Provides entry points to authentication methods, secret engines, and application endpoints.\n[TML] 種類: component（vault-api）\n[TML] 属性: repo_link = https://github.com/hashicorp/vault",
+          "seq": 14
+        },
+        {
+          "id": "tml-store-vault-raft-storage",
+          "type": "DATA_STORE",
+          "x": 1556,
+          "y": 400,
+          "label": "Vault Integrated Storage (Raft)",
+          "description": "Embedded Raft storage peers that persist encrypted Vault data. Provides replication and consensus across Vault pods.\n[TML] 種類: data store（vault-raft-storage）\n[TML] 属性: type = key_value / vendor = HashiCorp / product = Vault Raft Storage\n[TML] データセット: Vault Stored Secrets（data_sensitivity = cred,pii,biz / access_control_methods = rbac,acl / record_count = 5000 / encrypted = true）\n[TML] 要確認：型を推測できないため DATA_STORE として取り込みました（基本の型）。実態に合う型に変えてください。",
+          "seq": 15
+        },
+        {
+          "id": "tml-store-vault-audit-logs",
+          "type": "DATA_STORE",
+          "x": 1756,
+          "y": 400,
+          "label": "Vault Audit Logs",
+          "description": "Audit device output streams (file, syslog, socket) that contain records of every Vault request and response for compliance and monitoring.\n[TML] 種類: data store（vault-audit-logs）\n[TML] 属性: type = object / vendor = HashiCorp / product = Vault Audit Devices\n[TML] データセット: Vault Audit Log Records（data_sensitivity = biz,pii / access_control_methods = rbac,acl / record_count = 1000000 / encrypted = false）\n[TML] 要確認：型を推測できないため DATA_STORE として取り込みました（基本の型）。実態に合う型に変えてください。",
+          "seq": 16
+        },
+        {
+          "id": "tml-component-client-app-1",
+          "type": "PROCESS",
+          "x": -236,
+          "y": 24,
+          "label": "Client Application (App 1)",
+          "description": "External application that end users interact with. Relies on Vault for secrets or cryptographic operations.\n[TML] 種類: component（client-app-1）\n[TML] 要確認：型を推測できないため PROCESS として取り込みました（基本の型）。実態に合う型に変えてください。",
+          "seq": 17
+        },
+        {
+          "id": "tml-component-vault-cli",
+          "type": "PROCESS",
+          "x": -236,
+          "y": 184,
+          "label": "Vault CLI / API Client",
+          "description": "The Vault command-line interface and HTTP API used by engineers and automation tools to interact with Vault.\n[TML] 種類: component（vault-cli）\n[TML] 属性: repo_link = https://github.com/hashicorp/vault\n[TML] 要確認：型を推測できないため PROCESS として取り込みました（基本の型）。実態に合う型に変えてください。",
+          "seq": 18
+        }
+      ],
+      "edges": [
+        {
+          "id": "tml-flow-developer-to-cli",
+          "source": "tml-actor-developer",
+          "target": "tml-component-vault-cli",
+          "auth": "None",
+          "network": "Internet",
+          "encryption": "Plain",
+          "dataFlow": "outbound",
+          "dataFlowName": "Developer to Vault CLI",
+          "description": "Developer issues commands to the local Vault CLI binary, which acts as the client interface to Vault.\n[TML] 属性: has_sensitive_data = false / encrypted = false",
+          "seq": 1
+        },
+        {
+          "id": "tml-flow-platform-engineer-to-cli",
+          "source": "tml-actor-platform-engineer",
+          "target": "tml-component-vault-cli",
+          "auth": "None",
+          "network": "Internet",
+          "encryption": "Plain",
+          "dataFlow": "outbound",
+          "dataFlowName": "Platform Engineer to Vault CLI",
+          "description": "Platform Engineer issues commands to the local Vault CLI binary for managing Vault operations and configurations.\n[TML] 属性: has_sensitive_data = false / encrypted = false",
+          "seq": 2
+        },
+        {
+          "id": "tml-flow-app-user-to-client-app",
+          "source": "tml-actor-app-user",
+          "target": "tml-component-client-app-1",
+          "auth": "None",
+          "network": "Internet",
+          "encryption": "TLS",
+          "dataFlow": "outbound",
+          "dataFlowName": "App User to Client Application",
+          "description": "An end user interacts with the client-facing application, which relies on Vault for secrets or cryptographic operations.\n[TML] 属性: has_sensitive_data = true / encrypted = true",
+          "seq": 3
+        },
+        {
+          "id": "tml-flow-client-app-to-aws-lb",
+          "source": "tml-component-client-app-1",
+          "target": "tml-component-aws-lb",
+          "auth": "None",
+          "network": "Internet",
+          "encryption": "TLS",
+          "dataFlow": "outbound",
+          "dataFlowName": "Client Application to AWS Load Balancer",
+          "description": "Client Application (App 1) sends requests to Vault via the AWS Load Balancer over TLS 8200.\n[TML] 属性: has_sensitive_data = true / encrypted = true",
+          "seq": 4
+        },
+        {
+          "id": "tml-flow-cli-to-vpn",
+          "source": "tml-component-vault-cli",
+          "target": "tml-component-vpn-gateway",
+          "auth": "None",
+          "network": "Internet",
+          "encryption": "TLS",
+          "dataFlow": "outbound",
+          "dataFlowName": "Vault CLI to VPN Gateway",
+          "description": "Vault CLI tunnels traffic through the VPN Gateway, which enforces AWS SSO before allowing access into the VPC.\n[TML] 属性: has_sensitive_data = true / encrypted = true",
+          "seq": 5
+        },
+        {
+          "id": "tml-flow-vpn-to-aws-lb",
+          "source": "tml-component-vpn-gateway",
+          "target": "tml-component-aws-lb",
+          "auth": "None",
+          "network": "VPC",
+          "encryption": "TLS",
+          "dataFlow": "outbound",
+          "dataFlowName": "VPN Gateway to AWS Load Balancer",
+          "description": "VPN Gateway forwards authenticated engineer traffic (AWS SSO) into the VPC, delivering Vault CLI/API requests to the AWS Load Balancer over TLS 8200.\n[TML] 属性: has_sensitive_data = true / encrypted = true",
+          "seq": 6
+        },
+        {
+          "id": "tml-flow-aws-lb-to-eks",
+          "source": "tml-component-aws-lb",
+          "target": "tml-component-eks-cluster",
+          "auth": "Certificate",
+          "network": "Internet",
+          "encryption": "TLS",
+          "dataFlow": "outbound",
+          "dataFlowName": "AWS Load Balancer to EKS Cluster",
+          "description": "The Load Balancer forwards TLS :8200 traffic into the EKS cluster.\n[TML] 属性: has_sensitive_data = true / encrypted = true\n[TML] 境界の認証方式: public_key / 認可方式: rbac,acl",
+          "seq": 7
+        },
+        {
+          "id": "tml-flow-k8s-service-to-vault-ha",
+          "source": "tml-component-k8s-service-vault-internal",
+          "target": "tml-component-vault-ha-statefulset",
+          "auth": "None",
+          "network": "VPC",
+          "encryption": "TLS",
+          "dataFlow": "outbound",
+          "dataFlowName": "Kubernetes Service to Vault HA StatefulSet",
+          "description": "The Service load balances requests to Vault pods.\n[TML] 属性: has_sensitive_data = true / encrypted = true",
+          "seq": 8
+        },
+        {
+          "id": "tml-flow-eks-cluster-to-k8s-service",
+          "source": "tml-component-eks-cluster",
+          "target": "tml-component-k8s-service-vault-internal",
+          "auth": "Token",
+          "network": "Internet",
+          "encryption": "TLS",
+          "dataFlow": "outbound",
+          "dataFlowName": "EKS Cluster to Kubernetes Service (vault-internal)",
+          "description": "EKS networking routes traffic internally to the cluster Service endpoint for Vault.\n[TML] 属性: has_sensitive_data = true / encrypted = true\n[TML] 境界の認証方式: token / 認可方式: rbac,acl,mac",
+          "seq": 9
+        },
+        {
+          "id": "tml-flow-vault-ha-to-vault-api",
+          "source": "tml-component-vault-ha-statefulset",
+          "target": "tml-component-vault-api",
+          "auth": "None",
+          "network": "VPC",
+          "encryption": "TLS",
+          "dataFlow": "outbound",
+          "dataFlowName": "Vault Pod to Vault API",
+          "description": "Requests arriving at a Vault pod are handled by the Vault API listener on :8200.\n[TML] 属性: has_sensitive_data = true / encrypted = true",
+          "seq": 10
+        },
+        {
+          "id": "tml-flow-vault-api-to-auth",
+          "source": "tml-component-vault-api",
+          "target": "tml-component-vault-auth-methods",
+          "auth": "None",
+          "network": "VPC",
+          "encryption": "TLS",
+          "dataFlow": "outbound",
+          "dataFlowName": "Vault API to Auth Methods",
+          "description": "Login requests (/auth/*) dispatched to configured authentication backends.\n[TML] 属性: has_sensitive_data = true / encrypted = true",
+          "seq": 11
+        },
+        {
+          "id": "tml-flow-vault-api-to-secrets",
+          "source": "tml-component-vault-api",
+          "target": "tml-component-vault-secret-engines",
+          "auth": "None",
+          "network": "VPC",
+          "encryption": "TLS",
+          "dataFlow": "outbound",
+          "dataFlowName": "Vault API to Secret Engines",
+          "description": "Secret read/write and cryptographic operations routed to secrets engines.\n[TML] 属性: has_sensitive_data = true / encrypted = true",
+          "seq": 12
+        },
+        {
+          "id": "tml-flow-vault-api-to-audit",
+          "source": "tml-component-vault-api",
+          "target": "tml-component-vault-audit-devices",
+          "auth": "None",
+          "network": "VPC",
+          "encryption": "TLS",
+          "dataFlow": "outbound",
+          "dataFlowName": "Vault API to Audit Devices",
+          "description": "Vault writes request/response metadata to audit devices (file/syslog/socket).\n[TML] 属性: has_sensitive_data = true / encrypted = true",
+          "seq": 13
+        },
+        {
+          "id": "tml-flow-vault-core-to-raft",
+          "source": "tml-component-vault-ha-statefulset",
+          "target": "tml-store-vault-raft-storage",
+          "auth": "None",
+          "network": "VPC",
+          "encryption": "TLS",
+          "dataFlow": "outbound",
+          "dataFlowName": "Vault Core to Raft Storage",
+          "description": "Vault Core persists encrypted state via the storage barrier into Integrated Storage (Raft).\n[TML] 属性: has_sensitive_data = true / encrypted = true",
+          "seq": 14
+        },
+        {
+          "id": "tml-flow-vault-ha-to-auto-unseal",
+          "source": "tml-component-vault-ha-statefulset",
+          "target": "tml-component-vault-auto-unseal",
+          "auth": "None",
+          "network": "Internet",
+          "encryption": "TLS",
+          "dataFlow": "outbound",
+          "dataFlowName": "Vault to Auto-Unseal Integration",
+          "description": "Vault contacts the Cloud KMS integration to decrypt master key material during startup/unseal.\n[TML] 属性: has_sensitive_data = true / encrypted = true",
+          "seq": 15
+        },
+        {
+          "id": "tml-flow-audit-devices-to-audit-logs",
+          "source": "tml-component-vault-audit-devices",
+          "target": "tml-store-vault-audit-logs",
+          "auth": "None",
+          "network": "VPC",
+          "encryption": "TLS",
+          "dataFlow": "outbound",
+          "dataFlowName": "Vault Audit Devices to Audit Logs",
+          "description": "Audit devices append structured records to the audit log store.\n[TML] 属性: has_sensitive_data = true / encrypted = true",
+          "seq": 16
+        },
+        {
+          "id": "tml-flow-auto-unseal-to-cloud-kms",
+          "source": "tml-component-vault-auto-unseal",
+          "target": "tml-store-cloud-kms",
+          "auth": "None",
+          "network": "VPC",
+          "encryption": "TLS",
+          "dataFlow": "outbound",
+          "dataFlowName": "Auto-Unseal to Cloud KMS",
+          "description": "Auto-unseal integration calls Cloud KMS to decrypt the master key material.\n[TML] 属性: has_sensitive_data = true / encrypted = true",
+          "seq": 17
+        },
+        {
+          "id": "tml-flow-developer-to-vpn",
+          "source": "tml-actor-developer",
+          "target": "tml-component-vpn-gateway",
+          "auth": "None",
+          "network": "VPC",
+          "encryption": "TLS",
+          "dataFlow": "outbound",
+          "dataFlowName": "Developer to VPN (AWS SSO)",
+          "description": "Developer authenticates to the VPN using AWS SSO before accessing internal cluster resources.\n[TML] 属性: has_sensitive_data = false / encrypted = true",
+          "seq": 18
+        },
+        {
+          "id": "tml-flow-platform-engineer-to-vpn",
+          "source": "tml-actor-platform-engineer",
+          "target": "tml-component-vpn-gateway",
+          "auth": "None",
+          "network": "VPC",
+          "encryption": "TLS",
+          "dataFlow": "outbound",
+          "dataFlowName": "Platform Engineer to VPN (AWS SSO)",
+          "description": "Platform Engineer authenticates to the VPN using AWS SSO before accessing internal cluster resources.\n[TML] 属性: has_sensitive_data = false / encrypted = true",
+          "seq": 19
+        },
+        {
+          "id": "tml-flow-vault-audit-devices-to-audit-logs",
+          "source": "tml-component-vault-audit-devices",
+          "target": "tml-store-vault-audit-logs",
+          "auth": "None",
+          "network": "VPC",
+          "encryption": "TLS",
+          "dataFlow": "outbound",
+          "dataFlowName": "Vault Audit Devices to Audit Logs",
+          "description": "Vault pods (audit devices) write structured audit records to the audit log store (file/syslog/socket).\n[TML] 属性: has_sensitive_data = true / encrypted = true",
+          "seq": 20
+        },
+        {
+          "id": "tml-flow-insider-read-audit-logs-developer",
+          "source": "tml-store-vault-audit-logs",
+          "target": "tml-actor-developer",
+          "auth": "None",
+          "network": "Internet",
+          "encryption": "TLS",
+          "dataFlow": "outbound",
+          "dataFlowName": "Developer reads Vault Audit Logs",
+          "description": "Developer reads audit records directly from the audit log store via kubectl exec/logs or mounted volumes inside the Vault pod.\n[TML] 属性: has_sensitive_data = true / encrypted = true",
+          "seq": 21
+        },
+        {
+          "id": "tml-flow-insider-read-audit-logs-platform-engineer",
+          "source": "tml-store-vault-audit-logs",
+          "target": "tml-actor-platform-engineer",
+          "auth": "None",
+          "network": "Internet",
+          "encryption": "TLS",
+          "dataFlow": "outbound",
+          "dataFlowName": "Platform Engineer reads Vault Audit Logs",
+          "description": "Platform Engineer reads audit records directly from the audit log store via kubectl exec/logs or mounted volumes inside the Vault pod.\n[TML] 属性: has_sensitive_data = true / encrypted = true",
+          "seq": 22
+        },
+        {
+          "id": "tml-flow-insider-read-raft-storage",
+          "source": "tml-store-vault-raft-storage",
+          "target": "tml-actor-developer",
+          "auth": "None",
+          "network": "Internet",
+          "encryption": "TLS",
+          "dataFlow": "outbound",
+          "dataFlowName": "Developer reads Raft Storage",
+          "description": "Developer with kubectl exec access copies or reads Raft storage files from the Vault pod filesystem. Data remains barrier-encrypted at rest, but access enables exfiltration or tampering.\n[TML] 属性: has_sensitive_data = true / encrypted = true",
+          "seq": 23
+        },
+        {
+          "id": "tml-flow-insider-read-raft-storage-platform-engineer",
+          "source": "tml-store-vault-raft-storage",
+          "target": "tml-actor-platform-engineer",
+          "auth": "None",
+          "network": "Internet",
+          "encryption": "TLS",
+          "dataFlow": "outbound",
+          "dataFlowName": "Platform Engineer reads Raft Storage",
+          "description": "Platform Engineer with kubectl exec access copies or reads Raft storage files from the Vault pod filesystem. Data remains barrier-encrypted at rest, but access enables exfiltration or tampering.\n[TML] 属性: has_sensitive_data = true / encrypted = true",
+          "seq": 24
+        }
+      ],
+      "boundaries": [
+        {
+          "id": "tml-zone-public",
+          "type": "RECT",
+          "x": 0,
+          "y": 0,
+          "width": 280,
+          "height": 248,
+          "trustLevel": "Internet",
+          "label": "Public Internet Zone",
+          "seq": 1
+        },
+        {
+          "id": "tml-zone-aws-vpc",
+          "type": "ROUNDED",
+          "x": 360,
+          "y": 0,
+          "width": 680,
+          "height": 408,
+          "trustLevel": "Internal",
+          "macroTrust": "Security Zone",
+          "label": "Internal AWS VPC",
+          "seq": 2
+        },
+        {
+          "id": "tml-zone-eks-cluster",
+          "type": "ROUNDED",
+          "x": 1120,
+          "y": 0,
+          "width": 280,
+          "height": 248,
+          "trustLevel": "Internal",
+          "macroTrust": "Security Zone",
+          "label": "EKS Cluster Zone",
+          "seq": 3
+        },
+        {
+          "id": "tml-zone-k8s-namespace-vault",
+          "type": "ROUNDED",
+          "x": 1480,
+          "y": 0,
+          "width": 680,
+          "height": 568,
+          "trustLevel": "Internal",
+          "macroTrust": "Security Zone",
+          "label": "Vault Kubernetes Namespace",
+          "seq": 4
+        }
+      ],
+      "annotations": [
+        {
+          "id": "tml-zone-public-note",
+          "kind": "label",
+          "x": -236,
+          "y": 608,
+          "width": 520,
+          "text": "[TML] ゾーン「Public Internet Zone」（public）\nExternal clients and actors including applications, CI/CD pipelines, and operators that connect to Vault over TLS (8200)."
+        },
+        {
+          "id": "tml-zone-aws-vpc-note",
+          "kind": "label",
+          "x": -236,
+          "y": 708,
+          "width": 520,
+          "text": "[TML] ゾーン「Internal AWS VPC」（aws-vpc）\nPrivate AWS VPC hosting the EKS cluster and load balancer. Provides network isolation and segmentation for Vault components."
+        },
+        {
+          "id": "tml-zone-eks-cluster-note",
+          "kind": "label",
+          "x": -236,
+          "y": 808,
+          "width": 520,
+          "text": "[TML] ゾーン「EKS Cluster Zone」（eks-cluster）\nAmazon EKS cluster providing the orchestration environment for Vault pods and services."
+        },
+        {
+          "id": "tml-zone-k8s-namespace-vault-note",
+          "kind": "label",
+          "x": -236,
+          "y": 908,
+          "width": 520,
+          "text": "[TML] ゾーン「Vault Kubernetes Namespace」（k8s-namespace-vault）\nDedicated Kubernetes namespace (`vault`) that contains the Vault StatefulSet, Service, and Raft integrated storage peers."
+        },
+        {
+          "id": "tml-scope",
+          "kind": "label",
+          "x": -236,
+          "y": 1008,
+          "width": 520,
+          "text": "[TML] モデル情報（scope・版・日付・リンク）\ntitle = HashiCorp Vault / version = 1.0 / business_criticality = high / data_sensitivity = biz,cred,pii / exposure = internal / tier = mission_critical / frozen = false / reviewed_at = 2025-09-03 / repo_link = https://github.com/hashicorp/vault / release_docs_link = https://developer.hashicorp.com/vault/docs"
+        },
+        {
+          "id": "tml-description",
+          "kind": "label",
+          "x": -236,
+          "y": 1168,
+          "width": 520,
+          "text": "[TML] モデルの説明（全文）\nEnterprise secrets management and cryptographic services for applications and operators."
+        },
+        {
+          "id": "tml-boundaries",
+          "kind": "label",
+          "x": -236,
+          "y": 1268,
+          "width": 520,
+          "text": "[TML] 信頼境界（ゾーンの対ごとの認証・認可・トークン・ログアウト）\ntrust_zone_a = public-internet / trust_zone_b = aws-vpc / authentication_methods = public_key,token,sso / access_control_methods = acl,rbac\ntrust_zone_a = aws-vpc / trust_zone_b = eks-cluster / authentication_methods = public_key / access_control_methods = rbac,acl\ntrust_zone_a = eks-cluster / trust_zone_b = k8s-namespace-vault / authentication_methods = token / access_control_methods = rbac,acl,mac"
+        },
+        {
+          "id": "tml-personas",
+          "kind": "label",
+          "x": -236,
+          "y": 1448,
+          "width": 520,
+          "text": "[TML] 脅威の主体（threat_personas）\nDarius the Compromised / Malicious Developer (darius) is_person = true / skill_level = engineer / access_level = admin / malicious_intent = true / applicability_to_org = high\n  An insider developer whose account or workstation is compromised (or who has turned malicious). Has kubectl access to the EKS cluster and can read Vault audit logs and pod files. Could exfiltrate secrets, tamper with Raft storage, or disable/modify logging.\nSofia the Rogue Platform Engineer (sofia) is_person = true / skill_level = expert_engineer / access_level = admin / malicious_intent = true / applicability_to_org = low\n  An insider with elevated privileges over Vault’s deployment, networking, and storage backends. Capable of modifying StatefulSets, Service configurations, or intercepting API traffic.\nLi Wei the External Attacker (li-wei) is_person = true / skill_level = script_kid / access_level = user / malicious_intent = true / applicability_to_org = maximal\n  An attacker on the public Internet attempting to exploit misconfigurations, weak authentication methods, or exposed APIs to gain unauthorized access to Vault.\nGiovanni the Curious Administrator (giovanni) is_person = true / skill_level = insider / access_level = admin / malicious_intent = false / applicability_to_org = maximal\n  A well-meaning but overcurious administrator who inspects Vault audit logs or Raft storage beyond their intended duties, creating insider risk without direct malicious intent.\nAlejandra the OC-Sponsored Operator (alejandra) is_person = true / skill_level = oc_sponsored / access_level = user / malicious_intent = true / applicability_to_org = high\n  An operator working on behalf of organized crime (ransomware/credential resale). Skilled at exploiting exposed services, social engineering, and purchasing insider access; targets Vault to harvest credentials and secrets for monetization."
+        },
+        {
+          "id": "tml-risks",
+          "kind": "label",
+          "x": -236,
+          "y": 2148,
+          "width": 520,
+          "text": "[TML] リスク（risks）\nInsider abuse of Kubernetes access to exfiltrate or tamper with secrets (insider-abuse-of-kubernetes-access) threats = insider-exfiltrate-secrets-via-kubectl,insider-read-tamper-audit-logs,rogue-platform-tamper-ha-config / likelihood = possible / impact = severe / score = 15 / level = high\n  Developers or platform engineers with kubectl access may exec into Vault pods, read Raft storage files, or tamper with Vault audit logs, leading to loss of confidentiality and accountability.\n  impact_description: Could result in full compromise of Vault data, bypassing of audit logs, and erosion of operational trust.\nCompromised workloads abusing Vault authentication (workload-auth-abuse) threats = compromised-workload-abuse-auth,misconfigured-policies-excess-privilege / likelihood = unlikely / impact = severe / score = 10 / level = medium\n  A compromised workload (application, CI/CD job) can abuse Kubernetes, AppRole, or IAM auth to escalate privileges and extract secrets beyond intended scope.\n  impact_description: Widespread credential exposure or lateral movement into other systems and services.\nNetwork exposure or misconfiguration leading to interception or Raft compromise (network-exposure-and-mitm) threats = exposed-raft-port-remote-attack,lb-tls-mitm-or-termination-misconfig / likelihood = rare / impact = severe / score = 5 / level = medium\n  If Raft ports (8201) are exposed or TLS is misconfigured at the load balancer, attackers could eavesdrop, tamper with traffic, or attempt to join the Raft cluster.\n  impact_description: Interception of secrets or compromise of Vault cluster integrity.\nLoss of Vault availability (vault-availability-risk) threats = vault-availability-failure / likelihood = unlikely / impact = major / score = 10 / level = high\n  Failures in Raft consensus, node crashes, or dependency outages (e.g., KMS auto-unseal) could make Vault unavailable, preventing applications from retrieving secrets.\n  impact_description: Applications relying on Vault could experience outages and service disruption."
+        },
+        {
+          "id": "tml-controls",
+          "kind": "label",
+          "x": -236,
+          "y": 2908,
+          "width": 520,
+          "text": "[TML] 対策（controls）\nRestrict Kubernetes RBAC for developers and engineers (restrict-k8s-rbac) threats = insider-exfiltrate-secrets-via-kubectl,insider-read-tamper-audit-logs,rogue-platform-tamper-ha-config / status = suggested / priority = high / trust_boundary = eks-cluster<->k8s-namespace-vault\n  Limit Kubernetes RoleBindings/ClusterRoleBindings so that developers and engineers cannot exec into Vault pods, read pod volumes, or access Raft storage directly. Only platform engineers should have restricted administrative access under break-glass conditions.\nApply Pod Security Standards / OPA Gatekeeper (pod-security-policies) threats = insider-exfiltrate-secrets-via-kubectl / status = suggested / priority = high\n  Use Kubernetes Pod Security Standards (restricted profile) or OPA/Gatekeeper policies to prevent privileged containers and block direct volume mounts that would expose Raft data to kubectl exec or copy commands.\nAudit kubectl exec and cp usage (audit-kubectl-commands) threats = insider-exfiltrate-secrets-via-kubectl,insider-read-tamper-audit-logs / status = suggested / priority = medium\n  Enable Kubernetes audit logging to track all kubectl exec and copy commands. Send logs to a SIEM for real-time detection of suspicious access attempts.\nConfigure multiple Vault audit devices (vault-multiple-audit-devices) threats = insider-read-tamper-audit-logs,compromised-workload-abuse-auth / status = suggested / priority = high\n  Enable at least two Vault audit devices (e.g., file and syslog). Even if one sink is tampered with or deleted, other sinks continue to capture activity.\nStore Vault audit logs in immutable storage (immutable-storage-for-audit) threats = insider-read-tamper-audit-logs,compromised-workload-abuse-auth / status = suggested / priority = high\n  Use append-only storage (e.g., WORM S3 buckets or immutable syslog servers) for Vault audit logs so they cannot be deleted or modified retroactively.\nRequire change control for Vault deployment manifests (deployment-change-control) threats = rogue-platform-tamper-ha-config / status = suggested / priority = high\n  Enforce code review and approval workflows (e.g., GitOps, Infrastructure as Code pipelines) for changes to Vault StatefulSets, Services, and ConfigMaps. Prevent direct kubectl edits in production.\nApply Kubernetes admission controls for Vault workloads (k8s-admission-controls) threats = rogue-platform-tamper-ha-config / status = suggested / priority = medium\n  Use admission controllers (OPA Gatekeeper, Kyverno) to enforce security policies on Vault pods (no sidecars, no privilege escalation, no host networking) and reject unauthorized changes.\nMonitor and alert on Kubernetes configuration changes (monitor-k8s-config-changes) threats = rogue-platform-tamper-ha-config / status = suggested / priority = medium / trust_boundary = eks-cluster<->k8s-namespace-vault\n  Enable auditing of Kubernetes API server for changes to StatefulSets, Services, and ConfigMaps in the Vault namespace. Send to SIEM for alerting on unexpected changes.\nConstrain Vault authentication methods (constrain-auth-methods) threats = compromised-workload-abuse-auth / status = suggested / priority = high\n  Configure Vault auth methods (AppRole, Kubernetes, IAM) with least privilege. Require role bindings to be tightly scoped (limited CIDRs, bounded service accounts, short-lived tokens).\nUse short-lived Vault tokens and dynamic secrets (short-lived-tokens) threats = compromised-workload-abuse-auth / status = suggested / priority = high / trust_boundary = k8s-namespace-vault<->k8s-namespace-vault\n  Configure Vault roles and policies to issue ephemeral tokens and dynamic credentials that automatically expire, limiting impact of stolen tokens.\nBind secrets tightly to workload identity (bind-secrets-to-identity) threats = compromised-workload-abuse-auth / status = suggested / priority = medium\n  Restrict Vault roles to specific Kubernetes service accounts, IAM roles, or AppRoles. Enforce identity binding so compromised workloads cannot escalate or impersonate others.\nRestrict Raft port access to Vault cluster nodes only (restrict-raft-network-access) threats = exposed-raft-port-remote-attack / status = active / priority = critical\n  Use Kubernetes NetworkPolicies and AWS Security Groups to restrict port 8201 so only Vault pods can communicate with each other. Block all external or client access to Raft traffic.\nEnforce mutual TLS for Raft replication (raft-mtls-cert-validation) threats = exposed-raft-port-remote-attack / status = suggested / priority = high\n  Require Vault nodes to authenticate Raft peers with mTLS certificates. Configure strict certificate validation and rotation to prevent unauthorized Raft peers from joining the cluster.\nMonitor Raft consensus health (monitor-raft-consensus-health) threats = exposed-raft-port-remote-attack,vault-availability-failure / status = suggested / priority = medium\n  Enable monitoring and alerting on Raft replication status, quorum health, and node membership changes. Detect anomalies that may indicate tampering or external Raft join attempts.\nEnforce end-to-end TLS from clients to Vault pods. Enforce TLS versions (1.2+), secure cipher suites, and valid CA-signed certificates. Disable weak ciphers and enforce certificate pinning where possible. (end-to-end-strong-tls) threats = lb-tls-mitm-or-termination-misconfig / status = active / priority = critical\n  Configure the AWS Load Balancer for TCP passthrough (no TLS termination), or ensure re-encryption is used with trusted server certificates so traffic is encrypted all the way to Vault pods.\nMonitor and alert on Load Balancer TLS configuration changes (monitor-lb-config) threats = lb-tls-mitm-or-termination-misconfig / status = suggested / priority = medium\n  Continuously check AWS Load Balancer TLS configuration (e.g., via AWS Config or Security Hub). Alert if TLS termination is enabled unexpectedly or insecure parameters are set.\nDeploy Vault cluster across multiple Availability Zones (multi-az-deployment) threats = vault-availability-failure / status = suggested / priority = medium\n  Distribute Vault pods and Raft peers across multiple AWS Availability Zones to ensure quorum and service availability during AZ-level outages.\nEnable automated Raft snapshots and backup (raft-backup-snapshots) threats = vault-availability-failure / status = suggested / priority = critical\n  Configure regular Raft snapshots and store them securely outside the Vault cluster (e.g., S3 with encryption) to recover state in case of catastrophic failure.\nUse redundant Cloud KMS for auto-unseal (auto-unseal-ha) threats = vault-availability-failure / status = suggested / priority = medium\n  Configure Vault auto-unseal with multiple KMS providers (or highly available KMS setup) to avoid dependency on a single point of failure.\nEnable health checks and automated restarts for Vault pods (health-checks-and-restarts) threats = vault-availability-failure / status = active / priority = high\n  Configure Kubernetes liveness/readiness probes for Vault pods and enable automated restart policies to recover from node/pod failures quickly.\nImplement Vault policy review and approval workflow (policy-review-process) threats = misconfigured-policies-excess-privilege / status = suggested / priority = medium\n  Establish a mandatory peer-review or automated validation process for Vault policies before deployment. Reject policies that include wildcards or grant admin-level capabilities unnecessarily.\nAdopt least-privilege defaults for Vault roles (least-privilege-defaults) threats = misconfigured-policies-excess-privilege / status = suggested / priority = high / trust_boundary = k8s-namespace-vault<->k8s-namespace-vault\n  Use policy templates and default role definitions that start with no privileges. Require explicit justification and approval for each added capability.\nAutomated linting of Vault policies (policy-linter) threats = misconfigured-policies-excess-privilege / status = suggested / priority = low\n  Introduce static analysis (policy linter) to detect dangerous constructs in Vault policies (e.g., wildcards, overly broad paths, admin capabilities) before deployment."
+        },
+        {
+          "id": "tml-diagram-1",
+          "kind": "label",
+          "x": -236,
+          "y": 5648,
+          "width": 520,
+          "text": "[TML] 図の原文（diagrams）\ntitle = AWS Deployment with K8s and a load balancer / type = mermaid\nflowchart LR; AU[\"App User\"]; DEV[\"Developer\"]; PE[\"Platform Engineer\"]; APP1[\"Client Application (App 1)\"]; CLI[\"Vault CLI / API Client\"]; subgraph VPC[\"Internal AWS VPC\"]; direction LR; VPN[\"VPN Gateway (AWS SSO)\"]; LB[\"AWS Load Balancer\"]; subgraph EKS[\"EKS Cluster\"]; direction TB; APISERVER[\"Kubernetes API Server\"]; subgraph NS[\"K8s Namespace: vault\"]; direction LR; SVC[\"K8s Service: vault-internal\"]; SVC_EP[\"Service Endpoint\"]; subgraph VAULT[\"Vault HA Deployment (StatefulSet)\"]; direction LR; V1[\"Vault Pod 1 (Active)\"]; V2[\"Vault Pod 2 (Standby)\"]; V3[\"Vault Pod 3 (Standby)\"]; API[\"Vault API (:8200)\"]; AUTH[\"Vault Auth Methods\"]; SE[\"Vault Secret Engines\"]; AUDDEV[\"Vault Audit Devices\"]; subgraph RAFT[\"Integrated Storage (Raft :8201 mTLS)\"]; R1[\"Raft Peer (Pod 1)\"]; R2[\"Raft Peer (Pod 2)\"]; R3[\"Raft Peer (Pod 3)\"]; end; end; end; end; KMS[\"Vault Auto-Unseal (Cloud KMS)\"]; end; AU -->|Login/API| APP1; APP1 -- \"TLS :8200\" --> LB; DEV -->|\"VPN + AWS SSO\"| VPN; PE -->|\"VPN + AWS SSO\"| VPN; DEV -->|\"Uses Vault CLI\"| CLI; PE -->|\"Uses Vault CLI\"| CLI; CLI -->|\"Tunnel via VPN\"| VPN; VPN -->|\"Forward to VPC\"| LB; CLI -- \"TLS :8200 (via VPN)\" --> LB; VPN -. \"kubectl (AWS SSO)\" .-> APISERVER; LB -->|\"TLS :8200\"| SVC_EP; SVC_EP --> V1; SVC_EP --> V2; SVC_EP --> V3; V1 --- API; V2 --- API; V3 --- API; API --> AUTH; API --> SE; API --> AUDDEV; V1 --- R1; V2 --- R2; V3 --- R3; R1 <-->|\"Raft :8201 mTLS\"| R2; R1 <-->|\"Raft :8201 mTLS\"| R3; R2 <-->|\"Raft :8201 mTLS\"| R3; VAULT -. \"Auto-Unseal\" .-> KMS;"
+        }
+      ]
+    },
+    "L2": {
+      "nodes": [],
+      "edges": [],
+      "boundaries": [],
+      "annotations": []
+    },
+    "L3": {
+      "nodes": [],
+      "edges": [],
+      "boundaries": [],
+      "annotations": []
+    },
+    "PQC": {
+      "nodes": [],
+      "edges": [],
+      "boundaries": [],
+      "annotations": []
+    }
+  },
+  "activeLayer": "L1",
+  "idCounters": {
+    "L0": {
+      "node": 0,
+      "edge": 0,
+      "boundary": 0
+    },
+    "L1": {
+      "node": 18,
+      "edge": 24,
+      "boundary": 4
+    },
+    "L2": {
+      "node": 0,
+      "edge": 0,
+      "boundary": 0
+    },
+    "L3": {
+      "node": 0,
+      "edge": 0,
+      "boundary": 0
+    },
+    "PQC": {
+      "node": 0,
+      "edge": 0,
+      "boundary": 0
+    }
+  },
+  "activeFramework": "ALL",
+  "projectMeta": {
+    "name": "HashiCorp Vault",
+    "systemName": "",
+    "purpose": "HashiCorp Vault is a secrets management system that provides secure storage, access control, dynamic credentials, cryptographic operations (Transit), and secret leasing/renewal. A typical deployment consists of Vault clients (applications, CI/CD, operators) communicating over TLS with one or more Vault server nodes. Vault enforces authentication (e.g., AppRole, AWS/GCP/IAM, OIDC/JWT, Kubernetes), issues scoped tokens bound to policies, and gates all operations through its HTTP API. The server maintains an encrypted storage barrier and persists data in a backend - the integrated Storage/Raft deployment is the one in scope. Clusters are commonly configured in HA mode with an active leader and standby nodes. Core security properties include encryption at rest within the barrier, mutual TLS on all control/data paths, least-privilege policies, response wrapping, and short-lived dynamic secrets. Operational workflows cover initialization and sealing (Shamir key shares), unsealing, rotation of root keys and encryption keys, audit device configuration (e.g., file/socket/syslog), mount-by-mount secrets engine hardening, and strict network segmentation—especially between clients, Vault nodes, and the storage backend. Misconfigurations to consider include over-permissive policies, exposed Raft/Consul ports, weak auth method constraints, disabled audit logging, and long-lived tokens. This threat model involves an AWS deployment with k8s and a load balancer",
+    "businessImpact": "",
+    "securityObjectives": "",
+    "assumptions": "[confirmed] All communication between clients, load balancers, Kubernetes services, and Vault pods occurs over TLS (8200).\n[confirmed] Vault Raft storage is encrypted at rest by the Vault barrier, and requires master key material (from KMS or Shamir unseal) for decryption.\n[confirmed] Vault pods run inside a dedicated Kubernetes namespace with RBAC, NetworkPolicies, and IAM roles scoped to the namespace.\n[confirmed] VPN gateway enforces AWS SSO authentication for Developers and Platform Engineers before they can access the AWS VPC and EKS cluster.\n[confirmed] Cloud KMS (AWS KMS) keys used for auto-unseal are properly scoped and only accessible by Vault service accounts.\n[confirmed] Audit devices are configured and cannot be disabled without privileged administrator actions.\n[confirmed] Developers and Platform Engineers with kubectl access could bypass the Vault API to access logs and storage directly, introducing insider risk.\n[confirmed] Raft replication between Vault pods uses mutual TLS on port 8201 with certificate pinning/verification.\n[confirmed] VPN Gateway enforces AWS SSO (MFA) for Developers and Platform Engineers before access to the VPC and EKS control plane.\n[confirmed] EKS API access requires VPN + SSO and is logged; direct Internet access to the cluster or nodes is blocked."
+  },
+  "manualThreats": {
+    "L0": [],
+    "L1": [
+      {
+        "id": "tml-threat-insider-exfiltrate-secrets-via-kubectl",
+        "framework": "STRIDE",
+        "category": "Insider exfiltrates secrets and configuration via kubectl (pod exec / file copy)",
+        "severity": "High",
+        "description": "A developer or platform engineer with kubectl access execs into Vault pods or mounts pod volumes to read Raft storage files and configuration, allowing exfiltration of encrypted state and metadata which can be used for offline attacks or tampering.",
+        "importedFrom": {
+          "product": "OWASP Threat Model Library",
+          "externalId": "insider-exfiltrate-secrets-via-kubectl",
+          "fields": {
+            "threat_persona": "darius",
+            "event": "unauthorized data exfiltration / tampering",
+            "sources": "adversary",
+            "attack_mechanisms": "CAPEC-122 Privilege Abuse",
+            "weaknesses": "CWE-284 Improper Access Control; CWE-200 Exposure of Sensitive Information to an Unauthorized Actor; CWE-522 Insufficiently Protected Credentials",
+            "risks": "insider-abuse-of-kubernetes-access (likelihood=possible, impact=severe, score=15, level=high)",
+            "controls": "restrict-k8s-rbac=suggested/high; pod-security-policies=suggested/high; audit-kubectl-commands=suggested/medium"
+          }
+        }
+      },
+      {
+        "id": "tml-threat-insider-read-tamper-audit-logs",
+        "framework": "STRIDE",
+        "category": "Insider reads or tampers with audit logs",
+        "severity": "High",
+        "description": "An actor with cluster access directly reads Vault audit files or streams pod logs (kubectl logs). They can exfiltrate sensitive audit trails, or delete/modify logs to remove traces of malicious activity.",
+        "importedFrom": {
+          "product": "OWASP Threat Model Library",
+          "externalId": "insider-read-tamper-audit-logs",
+          "fields": {
+            "threat_persona": "darius",
+            "event": "information disclosure / evidence tampering",
+            "sources": "adversary",
+            "attack_mechanisms": "CAPEC-122 Privilege Abuse",
+            "weaknesses": "CWE-200 Exposure of Sensitive Information to an Unauthorized Actor",
+            "risks": "insider-abuse-of-kubernetes-access (likelihood=possible, impact=severe, score=15, level=high)",
+            "controls": "restrict-k8s-rbac=suggested/high; audit-kubectl-commands=suggested/medium; vault-multiple-audit-devices=suggested/high; immutable-storage-for-audit=suggested/high"
+          }
+        }
+      },
+      {
+        "id": "tml-threat-rogue-platform-tamper-ha-config",
+        "framework": "STRIDE",
+        "category": "Rogue platform engineer tampers with Vault deployment to cause DoS or capture secrets",
+        "severity": "High",
+        "description": "A platform engineer modifies StatefulSet, Service, or network rules (or injects sidecars) to disrupt Vault availability (DoS), redirect traffic to a malicious endpoint, or capture secrets in transit.",
+        "importedFrom": {
+          "product": "OWASP Threat Model Library",
+          "externalId": "rogue-platform-tamper-ha-config",
+          "fields": {
+            "threat_persona": "sofia",
+            "event": "denial of service / credential capture / traffic interception",
+            "sources": "adversary",
+            "attack_mechanisms": "CAPEC-176 Configuration/Environment Manipulation",
+            "weaknesses": "CWE-732 Incorrect Permission Assignment for Critical Resource; CWE-269 Improper Privilege Management",
+            "risks": "insider-abuse-of-kubernetes-access (likelihood=possible, impact=severe, score=15, level=high)",
+            "controls": "restrict-k8s-rbac=suggested/high; deployment-change-control=suggested/high; k8s-admission-controls=suggested/medium; monitor-k8s-config-changes=suggested/medium"
+          }
+        }
+      },
+      {
+        "id": "tml-threat-compromised-workload-abuse-auth",
+        "framework": "STRIDE",
+        "category": "Compromised workload abuses auth (Kubernetes/AppRole/IAM) to exfiltrate secrets and access various services with these secrets",
+        "severity": "Medium",
+        "description": "A compromised application or CI job uses stolen credentials, stolen service account tokens, or abused auth bindings to obtain Vault tokens, then reads secrets or requests dynamic credentials beyond its intended scope.",
+        "importedFrom": {
+          "product": "OWASP Threat Model Library",
+          "externalId": "compromised-workload-abuse-auth",
+          "fields": {
+            "threat_persona": "li-wei",
+            "event": "unauthorized secret access",
+            "sources": "adversary",
+            "attack_mechanisms": "CAPEC-555 Remote Services with Stolen Credentials",
+            "weaknesses": "CWE-287 Improper Authentication; CWE-285 Improper Authorization; CWE-522 Insufficiently Protected Credentials",
+            "risks": "workload-auth-abuse (likelihood=unlikely, impact=severe, score=10, level=medium)",
+            "controls": "vault-multiple-audit-devices=suggested/high; immutable-storage-for-audit=suggested/high; constrain-auth-methods=suggested/high; short-lived-tokens=suggested/high; bind-secrets-to-identity=suggested/medium"
+          }
+        }
+      },
+      {
+        "id": "tml-threat-exposed-raft-port-remote-attack",
+        "framework": "STRIDE",
+        "category": "Exposed Raft/consensus ports allow remote access to storage",
+        "severity": "Medium",
+        "description": "If Raft ports (8201) or the pod network are exposed outside the cluster/VPC, an attacker could discover services, attempt to join/replicate, extract data, or cause cluster instability.",
+        "importedFrom": {
+          "product": "OWASP Threat Model Library",
+          "externalId": "exposed-raft-port-remote-attack",
+          "fields": {
+            "threat_persona": "li-wei",
+            "event": "confidentiality breach / data exfiltration / cluster compromise",
+            "sources": "adversary",
+            "attack_mechanisms": "CAPEC-310 Scanning for Vulnerable Software",
+            "weaknesses": "CWE-200 Exposure of Sensitive Information to an Unauthorized Actor",
+            "risks": "network-exposure-and-mitm (likelihood=rare, impact=severe, score=5, level=medium)",
+            "controls": "restrict-raft-network-access=active/critical; raft-mtls-cert-validation=suggested/high; monitor-raft-consensus-health=suggested/medium"
+          }
+        }
+      },
+      {
+        "id": "tml-threat-lb-tls-mitm-or-termination-misconfig",
+        "framework": "STRIDE",
+        "category": "TLS termination/misconfiguration at Load Balancer leads to MITM or credential leak",
+        "severity": "Medium",
+        "description": "If the AWS Load Balancer is misconfigured (terminates TLS without re-encrypting, or uses an untrusted certificate), an attacker or compromised LB control plane could intercept or tamper with Vault API traffic.",
+        "importedFrom": {
+          "product": "OWASP Threat Model Library",
+          "externalId": "lb-tls-mitm-or-termination-misconfig",
+          "fields": {
+            "threat_persona": "alejandra",
+            "event": "man-in-the-middle / data interception",
+            "sources": "adversary",
+            "attack_mechanisms": "CAPEC-117 Interception",
+            "weaknesses": "CWE-295 Improper Certificate Validation",
+            "risks": "network-exposure-and-mitm (likelihood=rare, impact=severe, score=5, level=medium)",
+            "controls": "end-to-end-strong-tls=active/critical; monitor-lb-config=suggested/medium"
+          }
+        }
+      },
+      {
+        "id": "tml-threat-vault-availability-failure",
+        "framework": "STRIDE",
+        "category": "Loss of availability of secret material due to failure",
+        "severity": "High",
+        "description": "Failures in cluster nodes, Raft replication, or storage can cause Vault to become unavailable, preventing applications from retrieving secrets or performing cryptographic operations.",
+        "importedFrom": {
+          "product": "OWASP Threat Model Library",
+          "externalId": "vault-availability-failure",
+          "fields": {
+            "threat_persona": "sofia",
+            "event": "denial of service / loss of availability",
+            "sources": "failure",
+            "attack_mechanisms": "CAPEC-125 Flooding",
+            "weaknesses": "CWE-400 Uncontrolled Resource Consumption; CWE-664 Improper Control of a Resource Through its Lifetime",
+            "risks": "vault-availability-risk (likelihood=unlikely, impact=major, score=10, level=high)",
+            "controls": "monitor-raft-consensus-health=suggested/medium; multi-az-deployment=suggested/medium; raft-backup-snapshots=suggested/critical; auto-unseal-ha=suggested/medium; health-checks-and-restarts=active/high"
+          }
+        }
+      },
+      {
+        "id": "tml-threat-misconfigured-policies-excess-privilege",
+        "framework": "STRIDE",
+        "category": "Over-permissive Vault policies allow lateral movement or secret theft",
+        "severity": "Medium",
+        "description": "Misconfigured Vault policies or overly-broad role bindings grant principals capabilities they don't need (e.g., wildcard admin policies), enabling actors to list/read secrets or create tokens for escalation.",
+        "importedFrom": {
+          "product": "OWASP Threat Model Library",
+          "externalId": "misconfigured-policies-excess-privilege",
+          "fields": {
+            "threat_persona": "giovanni",
+            "event": "unauthorized access / privilege escalation",
+            "sources": "human_error",
+            "attack_mechanisms": "CAPEC-212 Functionality Misuse",
+            "weaknesses": "CWE-285 Improper Authorization",
+            "risks": "workload-auth-abuse (likelihood=unlikely, impact=severe, score=10, level=medium)",
+            "controls": "policy-review-process=suggested/medium; least-privilege-defaults=suggested/high; policy-linter=suggested/low"
+          }
+        }
+      }
+    ],
+    "L2": [],
+    "L3": [],
+    "PQC": []
+  },
+  "controlStatuses": {
+    "tml-threat-insider-exfiltrate-secrets-via-kubectl": {
+      "status": "required",
+      "note": "Restrict Kubernetes RBAC for developers and engineers（suggested / high）, Apply Pod Security Standards / OPA Gatekeeper（suggested / high）, Audit kubectl exec and cp usage（suggested / medium）",
+      "at": 1756857600000
+    },
+    "tml-threat-insider-read-tamper-audit-logs": {
+      "status": "required",
+      "note": "Restrict Kubernetes RBAC for developers and engineers（suggested / high）, Audit kubectl exec and cp usage（suggested / medium）, Configure multiple Vault audit devices（suggested / high）, Store Vault audit logs in immutable storage（suggested / high）",
+      "at": 1756857600000
+    },
+    "tml-threat-rogue-platform-tamper-ha-config": {
+      "status": "required",
+      "note": "Restrict Kubernetes RBAC for developers and engineers（suggested / high）, Require change control for Vault deployment manifests（suggested / high）, Apply Kubernetes admission controls for Vault workloads（suggested / medium）, Monitor and alert on Kubernetes configuration changes（suggested / medium）",
+      "at": 1756857600000
+    },
+    "tml-threat-compromised-workload-abuse-auth": {
+      "status": "required",
+      "note": "Configure multiple Vault audit devices（suggested / high）, Store Vault audit logs in immutable storage（suggested / high）, Constrain Vault authentication methods（suggested / high）, Use short-lived Vault tokens and dynamic secrets（suggested / high）, Bind secrets tightly to workload identity（suggested / medium）",
+      "at": 1756857600000
+    },
+    "tml-threat-exposed-raft-port-remote-attack": {
+      "status": "required",
+      "note": "Restrict Raft port access to Vault cluster nodes only（active / critical）, Enforce mutual TLS for Raft replication（suggested / high）, Monitor Raft consensus health（suggested / medium）",
+      "at": 1756857600000
+    },
+    "tml-threat-lb-tls-mitm-or-termination-misconfig": {
+      "status": "required",
+      "note": "Enforce end-to-end TLS from clients to Vault pods. Enforce TLS versions (1.2+), secure cipher suites, and valid CA-signed certificates. Disable weak ciphers and enforce certificate pinning where possible.（active / critical）, Monitor and alert on Load Balancer TLS configuration changes（suggested / medium）",
+      "at": 1756857600000
+    },
+    "tml-threat-vault-availability-failure": {
+      "status": "required",
+      "note": "Monitor Raft consensus health（suggested / medium）, Deploy Vault cluster across multiple Availability Zones（suggested / medium）, Enable automated Raft snapshots and backup（suggested / critical）, Use redundant Cloud KMS for auto-unseal（suggested / medium）, Enable health checks and automated restarts for Vault pods（active / high）",
+      "at": 1756857600000
+    },
+    "tml-threat-misconfigured-policies-excess-privilege": {
+      "status": "required",
+      "note": "Implement Vault policy review and approval workflow（suggested / medium）, Adopt least-privilege defaults for Vault roles（suggested / high）, Automated linting of Vault policies（suggested / low）",
+      "at": 1756857600000
+    }
+  },
+  "updatedAt": 1796908147862
+}

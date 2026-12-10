@@ -1,0 +1,858 @@
+{
+  "schemaVersion": 1,
+  "appVersion": "0.8.1",
+  "layers": {
+    "L0": {
+      "nodes": [],
+      "edges": [],
+      "boundaries": [],
+      "annotations": []
+    },
+    "L1": {
+      "nodes": [
+        {
+          "id": "tml-actor-end-user",
+          "type": "USER",
+          "x": 76,
+          "y": 80,
+          "label": "End User",
+          "description": "Individual using the ephemeral browser service for private browsing, credential protection, or accessing untrusted websites.\n[TML] Kind: actor (end-user)\n[TML] Attributes: type = user / permissions = Request new sessions, interact with isolated browser, terminate sessions.",
+          "seq": 1
+        },
+        {
+          "id": "tml-actor-platform-admin",
+          "type": "USER",
+          "x": 436,
+          "y": 80,
+          "label": "Platform Administrator",
+          "description": "Administrator responsible for platform operations, policy configuration, and infrastructure management.\n[TML] Kind: actor (platform-admin)\n[TML] Attributes: type = administrator / permissions = Configure policies, manage infrastructure, access audit logs, modify session limits.",
+          "seq": 2
+        },
+        {
+          "id": "tml-component-api-gateway",
+          "type": "GATEWAY",
+          "x": 636,
+          "y": 80,
+          "label": "API Gateway",
+          "description": "Entry point for all user requests, handles HTTPS termination, routing, and initial request validation.\n[TML] Kind: component (api-gateway)",
+          "seq": 3
+        },
+        {
+          "id": "tml-component-auth-service",
+          "type": "PROCESS",
+          "x": 844,
+          "y": 72,
+          "label": "Authentication Service",
+          "description": "Validates user credentials, issues session tokens, enforces rate limiting and account policies.\n[TML] Kind: component (auth-service)\n[TML] Review: the type cannot be inferred, so this was imported as PROCESS (a basic type). Change it to the type that matches.",
+          "seq": 4
+        },
+        {
+          "id": "tml-component-session-orchestrator",
+          "type": "PROCESS",
+          "x": 444,
+          "y": 232,
+          "label": "Session Orchestrator",
+          "description": "Provisions and manages container lifecycles, enforces TTLs, handles session termination and cleanup.\n[TML] Kind: component (session-orchestrator)\n[TML] Review: the type cannot be inferred, so this was imported as PROCESS (a basic type). Change it to the type that matches.",
+          "seq": 5
+        },
+        {
+          "id": "tml-component-policy-engine",
+          "type": "PROCESS",
+          "x": 644,
+          "y": 232,
+          "label": "Policy Engine",
+          "description": "Enforces session TTLs, resource limits, network egress filtering, and security policies across sessions.\n[TML] Kind: component (policy-engine)\n[TML] Review: the type cannot be inferred, so this was imported as PROCESS (a basic type). Change it to the type that matches.",
+          "seq": 6
+        },
+        {
+          "id": "tml-component-audit-logger",
+          "type": "PROCESS",
+          "x": 844,
+          "y": 232,
+          "label": "Audit Logger",
+          "description": "Records all session creation, authentication events, policy violations, and administrative actions.\n[TML] Kind: component (audit-logger)\n[TML] Review: the type cannot be inferred, so this was imported as PROCESS (a basic type). Change it to the type that matches.",
+          "seq": 7
+        },
+        {
+          "id": "tml-store-audit-log-store",
+          "type": "SIEM",
+          "x": 436,
+          "y": 400,
+          "label": "Audit Log Storage",
+          "description": "Persistent storage for audit events, session metadata, authentication logs, and policy violations.\n[TML] Kind: data store (audit-log-store)\n[TML] Attributes: type = time_series / vendor = Cloud Provider / product = Managed Log Service\n[TML] Data set: Audit Log Records (data_sensitivity = pii,biz / access_control_methods = rbac / record_count = 1000000 / encrypted = true)",
+          "seq": 8
+        },
+        {
+          "id": "tml-store-user-credential-store",
+          "type": "SECRETS_VAULT",
+          "x": 636,
+          "y": 400,
+          "label": "User Credential Store",
+          "description": "Encrypted storage for user account credentials, API keys, and authentication tokens.\n[TML] Kind: data store (user-credential-store)\n[TML] Attributes: type = key_value / vendor = Cloud Provider / product = Secrets Manager\n[TML] Data set: User Account Credentials (data_sensitivity = cred,pii / access_control_methods = rbac / record_count = 25000 / encrypted = true)",
+          "seq": 9
+        },
+        {
+          "id": "tml-component-browser-instance",
+          "type": "PROCESS",
+          "x": 1204,
+          "y": 72,
+          "label": "Isolated Browser Instance",
+          "description": "Chromium or Firefox browser running inside a dedicated container with full process, network, and filesystem isolation.\n[TML] Kind: component (browser-instance)\n[TML] Review: the type cannot be inferred, so this was imported as PROCESS (a basic type). Change it to the type that matches.",
+          "seq": 10
+        },
+        {
+          "id": "tml-component-container-runtime",
+          "type": "CONTAINER_PLATFORM",
+          "x": 1396,
+          "y": 80,
+          "label": "Container Runtime Engine",
+          "description": "Docker or containerd runtime providing namespace isolation, resource constraints, and ephemeral filesystem layers.\n[TML] Kind: component (container-runtime)",
+          "seq": 11
+        },
+        {
+          "id": "tml-store-ephemeral-storage",
+          "type": "DATA_STORE",
+          "x": 1596,
+          "y": 80,
+          "label": "Ephemeral Container Storage",
+          "description": "Temporary writable filesystem layer destroyed on container termination. Stores cookies, cache, downloads, and browser state during session.\n[TML] Kind: data store (ephemeral-storage)\n[TML] Attributes: type = object / vendor = Linux / product = OverlayFS\n[TML] Data set: Session Browsing Artifacts (data_sensitivity = pii,cred,biz / access_control_methods = mac / record_count = 50000 / encrypted = false)\n[TML] Review: the type cannot be inferred, so this was imported as DATA_STORE (a basic type). Change it to the type that matches.",
+          "seq": 12
+        },
+        {
+          "id": "tml-component-video-encoder",
+          "type": "PROCESS",
+          "x": 1964,
+          "y": 72,
+          "label": "Video Encoder",
+          "description": "Captures browser rendering output and encodes it into compressed video stream for transmission to user.\n[TML] Kind: component (video-encoder)\n[TML] Review: the type cannot be inferred, so this was imported as PROCESS (a basic type). Change it to the type that matches.",
+          "seq": 13
+        },
+        {
+          "id": "tml-component-stream-proxy",
+          "type": "PROCESS",
+          "x": 2164,
+          "y": 72,
+          "label": "Stream Proxy",
+          "description": "Proxies encrypted video streams and user input events between container sessions and user endpoints.\n[TML] Kind: component (stream-proxy)\n[TML] Review: the type cannot be inferred, so this was imported as PROCESS (a basic type). Change it to the type that matches.",
+          "seq": 14
+        },
+        {
+          "id": "tml-actor-malicious-website",
+          "type": "EXTERNAL_ENTITY",
+          "x": 2516,
+          "y": 80,
+          "label": "Malicious Website Operator",
+          "description": "External threat actor operating compromised or malicious websites that attempt to exploit browsers or track users.\n[TML] Kind: actor (malicious-website)\n[TML] Attributes: type = third_party / permissions = Serve content to isolated browsers, attempt exploits, deploy tracking mechanisms.\n[TML] Review: the type cannot be inferred, so this was imported as EXTERNAL_ENTITY (a basic type). Change it to the type that matches.",
+          "seq": 15
+        }
+      ],
+      "edges": [
+        {
+          "id": "tml-flow-user-to-api",
+          "source": "tml-actor-end-user",
+          "target": "tml-component-api-gateway",
+          "auth": "Password",
+          "network": "Internet",
+          "encryption": "TLS",
+          "dataFlow": "outbound",
+          "dataFlowName": "User to API Gateway",
+          "description": "HTTPS requests from user endpoint to platform API for session management.\n[TML] Attributes: has_sensitive_data = true / encrypted = true\n[TML] Boundary authentication: password,token,sso / authorization: rbac,acl",
+          "seq": 1
+        },
+        {
+          "id": "tml-flow-api-to-auth",
+          "source": "tml-component-api-gateway",
+          "target": "tml-component-auth-service",
+          "auth": "None",
+          "network": "VPC",
+          "encryption": "TLS",
+          "dataFlow": "outbound",
+          "dataFlowName": "API Gateway to Authentication Service",
+          "description": "Credential validation and token issuance requests.\n[TML] Attributes: has_sensitive_data = true / encrypted = true",
+          "seq": 2
+        },
+        {
+          "id": "tml-flow-auth-to-orchestrator",
+          "source": "tml-component-auth-service",
+          "target": "tml-component-session-orchestrator",
+          "auth": "None",
+          "network": "VPC",
+          "encryption": "TLS",
+          "dataFlow": "outbound",
+          "dataFlowName": "Authentication to Session Orchestrator",
+          "description": "Authenticated session provisioning requests with user context.\n[TML] Attributes: has_sensitive_data = false / encrypted = true",
+          "seq": 3
+        },
+        {
+          "id": "tml-flow-orchestrator-to-container",
+          "source": "tml-component-session-orchestrator",
+          "target": "tml-component-container-runtime",
+          "auth": "Token",
+          "network": "Internet",
+          "encryption": "TLS",
+          "dataFlow": "outbound",
+          "dataFlowName": "Orchestrator to Container Runtime",
+          "description": "Container provisioning commands with isolation parameters and resource limits.\n[TML] Attributes: has_sensitive_data = false / encrypted = true\n[TML] Boundary authentication: token,public_key / authorization: mac,rbac",
+          "seq": 4
+        },
+        {
+          "id": "tml-flow-container-to-browser",
+          "source": "tml-component-container-runtime",
+          "target": "tml-component-browser-instance",
+          "auth": "None",
+          "network": "VPC",
+          "encryption": "Plain",
+          "dataFlow": "outbound",
+          "dataFlowName": "Container Runtime to Browser Instance",
+          "description": "Browser process launch within isolated namespace.\n[TML] Attributes: has_sensitive_data = false / encrypted = false",
+          "seq": 5
+        },
+        {
+          "id": "tml-flow-browser-to-internet",
+          "source": "tml-component-browser-instance",
+          "target": "tml-actor-malicious-website",
+          "auth": "None",
+          "network": "Internet",
+          "encryption": "TLS",
+          "dataFlow": "outbound",
+          "dataFlowName": "Browser to Public Internet",
+          "description": "Outbound HTTPS requests to external websites from isolated browser.\n[TML] Attributes: has_sensitive_data = true / encrypted = true\n[TML] Boundary authentication: none / authorization: acl",
+          "seq": 6
+        },
+        {
+          "id": "tml-flow-browser-to-storage",
+          "source": "tml-component-browser-instance",
+          "target": "tml-store-ephemeral-storage",
+          "auth": "None",
+          "network": "VPC",
+          "encryption": "Plain",
+          "dataFlow": "outbound",
+          "dataFlowName": "Browser to Ephemeral Storage",
+          "description": "Write cookies, cache, downloads, and browser state to ephemeral filesystem.\n[TML] Attributes: has_sensitive_data = true / encrypted = false",
+          "seq": 7
+        },
+        {
+          "id": "tml-flow-browser-to-encoder",
+          "source": "tml-component-browser-instance",
+          "target": "tml-component-video-encoder",
+          "auth": "Token",
+          "network": "Internet",
+          "encryption": "Plain",
+          "dataFlow": "outbound",
+          "dataFlowName": "Browser Output to Video Encoder",
+          "description": "Rendered browser output captured for video encoding.\n[TML] Attributes: has_sensitive_data = true / encrypted = false\n[TML] Boundary authentication: token / authorization: acl",
+          "seq": 8
+        },
+        {
+          "id": "tml-flow-encoder-to-proxy",
+          "source": "tml-component-video-encoder",
+          "target": "tml-component-stream-proxy",
+          "auth": "None",
+          "network": "VPC",
+          "encryption": "TLS",
+          "dataFlow": "outbound",
+          "dataFlowName": "Video Encoder to Stream Proxy",
+          "description": "Compressed video stream forwarded to proxy for delivery.\n[TML] Attributes: has_sensitive_data = true / encrypted = true",
+          "seq": 9
+        },
+        {
+          "id": "tml-flow-proxy-to-user",
+          "source": "tml-component-stream-proxy",
+          "target": "tml-actor-end-user",
+          "auth": "None",
+          "network": "Internet",
+          "encryption": "TLS",
+          "dataFlow": "outbound",
+          "dataFlowName": "Stream Proxy to User Endpoint",
+          "description": "End-to-end encrypted video stream of browser session delivered to user.\n[TML] Attributes: has_sensitive_data = true / encrypted = true",
+          "seq": 10
+        },
+        {
+          "id": "tml-flow-api-to-audit",
+          "source": "tml-component-api-gateway",
+          "target": "tml-component-audit-logger",
+          "auth": "None",
+          "network": "VPC",
+          "encryption": "TLS",
+          "dataFlow": "outbound",
+          "dataFlowName": "API Gateway to Audit Logger",
+          "description": "Session events, authentication attempts, and API calls logged for audit.\n[TML] Attributes: has_sensitive_data = true / encrypted = true",
+          "seq": 11
+        },
+        {
+          "id": "tml-flow-audit-to-logs",
+          "source": "tml-component-audit-logger",
+          "target": "tml-store-audit-log-store",
+          "auth": "None",
+          "network": "VPC",
+          "encryption": "TLS",
+          "dataFlow": "outbound",
+          "dataFlowName": "Audit Logger to Log Storage",
+          "description": "Structured audit records persisted to long-term storage.\n[TML] Attributes: has_sensitive_data = true / encrypted = true",
+          "seq": 12
+        },
+        {
+          "id": "tml-flow-policy-to-orchestrator",
+          "source": "tml-component-policy-engine",
+          "target": "tml-component-session-orchestrator",
+          "auth": "None",
+          "network": "VPC",
+          "encryption": "TLS",
+          "dataFlow": "outbound",
+          "dataFlowName": "Policy Engine to Session Orchestrator",
+          "description": "TTL enforcement and session termination signals.\n[TML] Attributes: has_sensitive_data = false / encrypted = true",
+          "seq": 13
+        },
+        {
+          "id": "tml-flow-auth-to-credential-store",
+          "source": "tml-component-auth-service",
+          "target": "tml-store-user-credential-store",
+          "auth": "None",
+          "network": "VPC",
+          "encryption": "TLS",
+          "dataFlow": "outbound",
+          "dataFlowName": "Authentication Service to User Credential Store",
+          "description": "Credential validation requests and token storage operations.\n[TML] Attributes: has_sensitive_data = true / encrypted = true",
+          "seq": 14
+        },
+        {
+          "id": "tml-flow-admin-to-api",
+          "source": "tml-actor-platform-admin",
+          "target": "tml-component-api-gateway",
+          "auth": "None",
+          "network": "VPC",
+          "encryption": "TLS",
+          "dataFlow": "outbound",
+          "dataFlowName": "Platform Administrator to API Gateway",
+          "description": "Administrative requests for policy configuration, infrastructure management, and audit log access.\n[TML] Attributes: has_sensitive_data = true / encrypted = true",
+          "seq": 15
+        },
+        {
+          "id": "tml-flow-admin-to-audit-logs",
+          "source": "tml-actor-platform-admin",
+          "target": "tml-store-audit-log-store",
+          "auth": "None",
+          "network": "VPC",
+          "encryption": "TLS",
+          "dataFlow": "outbound",
+          "dataFlowName": "Platform Administrator to Audit Log Storage",
+          "description": "Administrative access to audit logs for security monitoring and incident investigation.\n[TML] Attributes: has_sensitive_data = true / encrypted = true",
+          "seq": 16
+        }
+      ],
+      "boundaries": [
+        {
+          "id": "tml-zone-user-endpoint",
+          "type": "RECT",
+          "x": 0,
+          "y": 0,
+          "width": 280,
+          "height": 248,
+          "trustLevel": "Internet",
+          "label": "User Endpoint Zone",
+          "seq": 1
+        },
+        {
+          "id": "tml-zone-control-plane",
+          "type": "ROUNDED",
+          "x": 360,
+          "y": 0,
+          "width": 680,
+          "height": 568,
+          "trustLevel": "Internal",
+          "macroTrust": "Security Zone",
+          "label": "Control Plane Zone",
+          "seq": 2
+        },
+        {
+          "id": "tml-zone-container-runtime",
+          "type": "ROUNDED",
+          "x": 1120,
+          "y": 0,
+          "width": 680,
+          "height": 248,
+          "trustLevel": "Internal",
+          "macroTrust": "Security Zone",
+          "label": "Container Runtime Zone",
+          "seq": 3
+        },
+        {
+          "id": "tml-zone-streaming-layer",
+          "type": "ROUNDED",
+          "x": 1880,
+          "y": 0,
+          "width": 480,
+          "height": 248,
+          "trustLevel": "Internal",
+          "macroTrust": "Security Zone",
+          "label": "Streaming Layer Zone",
+          "seq": 4
+        },
+        {
+          "id": "tml-zone-public-internet",
+          "type": "RECT",
+          "x": 2440,
+          "y": 0,
+          "width": 280,
+          "height": 248,
+          "trustLevel": "Internet",
+          "label": "Public Internet",
+          "seq": 5
+        }
+      ],
+      "annotations": [
+        {
+          "id": "tml-zone-user-endpoint-note",
+          "kind": "label",
+          "x": 0,
+          "y": 608,
+          "width": 520,
+          "text": "[TML] Zone \"User Endpoint Zone\" (user-endpoint)\nUntrusted user devices accessing the platform over public internet. May include compromised or shared workstations."
+        },
+        {
+          "id": "tml-zone-control-plane-note",
+          "kind": "label",
+          "x": 0,
+          "y": 708,
+          "width": 520,
+          "text": "[TML] Zone \"Control Plane Zone\" (control-plane)\nTrusted administrative layer responsible for authentication, session orchestration, policy enforcement, and audit logging."
+        },
+        {
+          "id": "tml-zone-container-runtime-note",
+          "kind": "label",
+          "x": 0,
+          "y": 808,
+          "width": 520,
+          "text": "[TML] Zone \"Container Runtime Zone\" (container-runtime)\nIsolated execution environment where ephemeral browser sessions run in dedicated containers with namespace isolation."
+        },
+        {
+          "id": "tml-zone-streaming-layer-note",
+          "kind": "label",
+          "x": 0,
+          "y": 908,
+          "width": 520,
+          "text": "[TML] Zone \"Streaming Layer Zone\" (streaming-layer)\nIntermediary layer responsible for encoding browser output and delivering encrypted streams to user endpoints."
+        },
+        {
+          "id": "tml-zone-public-internet-note",
+          "kind": "label",
+          "x": 0,
+          "y": 1008,
+          "width": 520,
+          "text": "[TML] Zone \"Public Internet\" (public-internet)\nExternal websites and services accessed by isolated browser instances."
+        },
+        {
+          "id": "tml-scope",
+          "kind": "label",
+          "x": 0,
+          "y": 1088,
+          "width": 520,
+          "text": "[TML] Model information (scope, version, dates, links)\ntitle = Ephemeral Browser Isolation Platform / version = 1.0 / business_criticality = moderate / data_sensitivity = pii,cred,biz / exposure = external / tier = business_critical / frozen = false / reviewed_at = 2025-12-30"
+        },
+        {
+          "id": "tml-description",
+          "kind": "label",
+          "x": 0,
+          "y": 1208,
+          "width": 520,
+          "text": "[TML] Model description (full text)\nDisposable browser isolation service for secure browsing sessions"
+        },
+        {
+          "id": "tml-boundaries",
+          "kind": "label",
+          "x": 0,
+          "y": 1288,
+          "width": 520,
+          "text": "[TML] Trust boundaries (authentication, authorization, tokens and logout per zone pair)\ntrust_zone_a = user-endpoint / trust_zone_b = control-plane / authentication_methods = password,token,sso / access_control_methods = rbac,acl / access_token_expires = true / access_token_ttl = 3600 / can_user_logout = true / can_system_logout = true\ntrust_zone_a = control-plane / trust_zone_b = container-runtime / authentication_methods = token,public_key / access_control_methods = mac,rbac\ntrust_zone_a = container-runtime / trust_zone_b = streaming-layer / authentication_methods = token / access_control_methods = acl\ntrust_zone_a = container-runtime / trust_zone_b = public-internet / authentication_methods = none / access_control_methods = acl"
+        },
+        {
+          "id": "tml-personas",
+          "kind": "label",
+          "x": 0,
+          "y": 1568,
+          "width": 520,
+          "text": "[TML] Threat personas (threat_personas)\nPersistent Tracking Advertiser (tracking-advertiser) is_person = false / skill_level = engineer / access_level = anonymous / malicious_intent = true / applicability_to_org = maximal\n  Advertising network attempting to track users across sessions via cookies, fingerprinting, and behavioral profiling.\nMalware Distribution Operator (malware-operator) is_person = true / skill_level = expert_engineer / access_level = anonymous / malicious_intent = true / applicability_to_org = high\n  Threat actor operating drive-by download sites, cryptominers, and persistent malware attempting to compromise browsers.\nCredential Harvesting Attacker (credential-harvester) is_person = true / skill_level = engineer / access_level = anonymous / malicious_intent = true / applicability_to_org = high\n  Phishing operator or network attacker attempting to steal credentials, OAuth tokens, and session cookies.\nShared Endpoint Attacker (shared-endpoint-attacker) is_person = true / skill_level = insider / access_level = user / malicious_intent = true / applicability_to_org = moderate\n  Adversary with access to shared workstations, public Wi-Fi, or compromised local networks attempting session reuse.\nControl Plane Attacker (control-plane-attacker) is_person = true / skill_level = expert_engineer / access_level = anonymous / malicious_intent = true / applicability_to_org = low\n  Sophisticated attacker targeting platform infrastructure to create unauthorized sessions or bypass policies."
+        },
+        {
+          "id": "tml-risks",
+          "kind": "label",
+          "x": 0,
+          "y": 2128,
+          "width": 520,
+          "text": "[TML] Risks (risks)\nPersistent tracking undermining privacy guarantees (tracking-privacy-violation) threats = persistent-tracking-fingerprinting / likelihood = possible / impact = major / score = 12 / level = high\n  Despite container isolation, sophisticated fingerprinting or storage-based tracking may correlate user sessions, degrading core privacy value proposition.\n  impact_description: Erosion of user trust and privacy guarantees, potential regulatory compliance issues.\nCredential and token exposure during session (credential-exposure-risk) threats = credential-token-leakage,incomplete-session-cleanup / likelihood = unlikely / impact = severe / score = 10 / level = medium\n  Compromised sessions or incomplete cleanup could expose OAuth tokens, session cookies, or saved credentials to attackers.\n  impact_description: User account compromise, unauthorized access to external services, identity theft.\nControl plane compromise enabling unauthorized access (control-plane-compromise) threats = control-plane-unauthorized-session,ttl-bypass-session-extension / likelihood = unlikely / impact = severe / score = 10 / level = medium\n  Successful attack on control plane grants ability to create unlimited sessions, bypass policies, and access audit logs.\n  impact_description: Platform-wide security breach, unauthorized session access, regulatory violations.\nContainer isolation failure enabling cross-session attacks (container-isolation-failure) threats = container-escape,incomplete-session-cleanup / likelihood = rare / impact = severe / score = 5 / level = medium\n  Container escape or kernel vulnerability allows attacker to break isolation and access other user sessions or host system.\n  impact_description: Multi-tenant data breach, cross-user credential exposure, infrastructure compromise.\nService availability disruption via resource exhaustion (availability-dos-risk) threats = resource-exhaustion-dos / likelihood = possible / impact = moderate / score = 9 / level = medium\n  Resource exhaustion attacks or infrastructure failures could prevent legitimate users from accessing ephemeral browser sessions.\n  impact_description: Service outages, user dissatisfaction, revenue loss.\nBrowser zero-day exploitation contained to single session (browser-zero-day-containment) threats = browser-engine-zero-day,malware-persistence / likelihood = unlikely / impact = moderate / score = 6 / level = low\n  While browser exploits remain possible, ephemeral isolation limits blast radius to single session with guaranteed cleanup.\n  impact_description: Temporary session compromise but limited to single user session with automatic cleanup."
+        },
+        {
+          "id": "tml-controls",
+          "kind": "label",
+          "x": 0,
+          "y": 3048,
+          "width": 520,
+          "text": "[TML] Controls (controls)\nPer-session container runtime with full namespace isolation (per-session-container-isolation) threats = persistent-tracking-fingerprinting,credential-token-leakage,malware-persistence / status = active / priority = critical / trust_boundary = control-plane<->container-runtime\n  Deploy each browser session in dedicated container with PID, network, user, and filesystem namespace isolation to prevent cross-session contamination.\nEnforced session TTL with automatic termination (forced-session-ttl) threats = credential-token-leakage,ttl-bypass-session-extension,persistent-tracking-fingerprinting / status = active / priority = critical / trust_boundary = control-plane<->container-runtime\n  Hard time limits on session duration (e.g., 1 hour) with automatic container termination, preventing long-lived credential accumulation.\nGuaranteed ephemeral storage cleanup on termination (ephemeral-storage-destruction) threats = credential-token-leakage,incomplete-session-cleanup,persistent-tracking-fingerprinting / status = active / priority = critical / trust_boundary = container-runtime<->container-runtime\n  Use overlay filesystem with immediate destruction on container stop, ensuring no persistent cookies, cache, or credentials survive.\nEnd-to-end encryption of video stream (end-to-end-stream-encryption) threats = streaming-layer-exposure / status = active / priority = critical / trust_boundary = streaming-layer<->user-endpoint\n  Encrypt browser output stream from encoder to user endpoint with TLS 1.3 or application-level encryption, preventing MITM attacks.\nNetwork egress filtering and sandboxing (network-egress-filtering) threats = container-escape,malware-persistence / status = active / priority = high / trust_boundary = container-runtime<->public-internet\n  Isolate container network namespace with controlled outbound-only access, preventing lateral movement and unauthorized data exfiltration.\nStrong authentication and authorization for control plane (strong-control-plane-auth) threats = control-plane-unauthorized-session,ttl-bypass-session-extension / status = active / priority = critical / trust_boundary = user-endpoint<->control-plane\n  Implement OAuth, SSO, or API key authentication with RBAC for control plane access, preventing unauthorized session creation.\nRate limiting on session creation (rate-limiting-session-creation) threats = resource-exhaustion-dos,control-plane-unauthorized-session / status = active / priority = high / trust_boundary = user-endpoint<->control-plane\n  Enforce per-user and per-IP rate limits to prevent resource exhaustion and unauthorized bulk session provisioning.\nAudit logging of session lifecycle (audit-logging) threats = control-plane-unauthorized-session,ttl-bypass-session-extension / status = active / priority = high / trust_boundary = control-plane<->control-plane\n  Log session creation, authentication events, policy violations, and termination to tamper-evident storage.\nPer-session resource quotas (CPU, memory, disk) (resource-quotas) threats = resource-exhaustion-dos,malware-persistence / status = active / priority = medium / trust_boundary = control-plane<->container-runtime\n  Enforce strict resource limits on containers to prevent single session from exhausting host resources and impacting other sessions.\nContainer security hardening (seccomp, AppArmor, read-only root) (container-hardening) threats = container-escape,malware-persistence / status = suggested / priority = high / trust_boundary = container-runtime<->container-runtime\n  Apply seccomp profiles, AppArmor/SELinux policies, and read-only root filesystems to reduce container escape risk.\nAutomated browser engine updates (browser-auto-updates) threats = browser-engine-zero-day / status = active / priority = critical / trust_boundary = container-runtime<->public-internet\n  Maintain up-to-date browser images with latest security patches to minimize zero-day exposure window.\nDisable session resume and persistence features (no-session-resume) threats = persistent-tracking-fingerprinting,credential-token-leakage / status = active / priority = medium / trust_boundary = container-runtime<->container-runtime\n  Remove browser features that enable session restore, preventing rehydration of tracking data or credentials.\nReal-time monitoring and anomaly detection (monitoring-anomaly-detection) threats = container-escape,resource-exhaustion-dos,ttl-bypass-session-extension / status = suggested / priority = medium\n  Monitor session behavior, resource usage, and network patterns to detect container escapes, policy violations, or abuse.\nWebRTC and UDP protocol filtering (webrtc-udp-filtering) threats = malware-persistence,streaming-layer-exposure / status = under_review / priority = medium / trust_boundary = container-runtime<->public-internet\n  Block or restrict WebRTC, WebSockets, and UDP-based protocols that could bypass standard HTTP egress filtering."
+        },
+        {
+          "id": "tml-diagram-1",
+          "kind": "label",
+          "x": 0,
+          "y": 4648,
+          "width": 520,
+          "text": "[TML] Diagram source (diagrams)\ntitle = Ephemeral Browser Isolation Architecture / type = mermaid\nflowchart TB\n    USER[User Endpoint]\n    \n    subgraph CONTROL[\"Control Plane\"]\n        API[API Gateway]\n        AUTH[Authentication Service]\n        ORCHESTRATOR[Session Orchestrator]\n        POLICY[Policy Engine]\n        AUDIT[Audit Logger]\n    end\n    \n    subgraph RUNTIME[\"Container Runtime Environment\"]\n        subgraph SESSION1[\"Isolated Session 1\"]\n            BROWSER1[Browser Instance]\n            STORAGE1[Ephemeral Storage]\n            NETNS1[Network Namespace]\n        end\n        subgraph SESSION2[\"Isolated Session 2\"]\n            BROWSER2[Browser Instance]\n            STORAGE2[Ephemeral Storage]\n            NETNS2[Network Namespace]\n        end\n    end\n    \n    subgraph STREAM[\"Streaming Layer\"]\n        ENCODER[Video Encoder]\n        PROXY[Stream Proxy]\n    end\n    \n    INTERNET[Public Internet]\n    LOGS[(Audit Logs)]\n    \n    USER -->|HTTPS + E2E Encryption| API\n    API --> AUTH\n    AUTH --> ORCHESTRATOR\n    ORCHESTRATOR -->|Provision Container| SESSION1\n    ORCHESTRATOR -->|Provision Container| SESSION2\n    ORCHESTRATOR --> POLICY\n    API --> AUDIT\n    AUDIT --> LOGS\n    \n    SESSION1 -->|Rendered Output| ENCODER\n    SESSION2 -->|Rendered Output| ENCODER\n    ENCODER --> PROXY\n    PROXY -->|Encrypted Stream| USER\n    \n    BROWSER1 -->|Outbound Only| INTERNET\n    BROWSER2 -->|Outbound Only| INTERNET\n    \n    POLICY -.->|TTL Enforcement| SESSION1\n    POLICY -.->|TTL Enforcement| SESSION2"
+        }
+      ]
+    },
+    "L2": {
+      "nodes": [],
+      "edges": [],
+      "boundaries": [],
+      "annotations": []
+    },
+    "L3": {
+      "nodes": [],
+      "edges": [],
+      "boundaries": [],
+      "annotations": []
+    },
+    "PQC": {
+      "nodes": [],
+      "edges": [],
+      "boundaries": [],
+      "annotations": []
+    }
+  },
+  "activeLayer": "L1",
+  "idCounters": {
+    "L0": {
+      "node": 0,
+      "edge": 0,
+      "boundary": 0
+    },
+    "L1": {
+      "node": 15,
+      "edge": 16,
+      "boundary": 5
+    },
+    "L2": {
+      "node": 0,
+      "edge": 0,
+      "boundary": 0
+    },
+    "L3": {
+      "node": 0,
+      "edge": 0,
+      "boundary": 0
+    },
+    "PQC": {
+      "node": 0,
+      "edge": 0,
+      "boundary": 0
+    }
+  },
+  "activeFramework": "ALL",
+  "projectMeta": {
+    "name": "Ephemeral Browser Isolation Platform",
+    "systemName": "",
+    "purpose": "A disposable browser isolation system that treats each browsing session as a short-lived, containerized compute workload. Users access remote browser instances via encrypted streaming protocols, with sessions automatically destroyed after use or expiration. The platform provides privacy protection, credential safety, and malware containment by ensuring no browsing artifacts persist across sessions. Core architecture includes a control plane for session orchestration, container runtime for browser isolation, and streaming layer for remote rendering. Each session operates in a dedicated container with process/network/filesystem isolation, ephemeral storage, and enforced TTLs. The system addresses threats including persistent tracking, credential leakage, malware persistence, and shared endpoint risks while accepting trade-offs in performance, session continuity, and control plane security.",
+    "businessImpact": "",
+    "securityObjectives": "",
+    "assumptions": "[confirmed] Container namespace isolation (PID, network, filesystem) prevents cross-session visibility and data leakage.\n[confirmed] Browser engine vulnerabilities (zero-days, sandbox escapes) remain exploitable but are contained within ephemeral session.\n[confirmed] Host kernel-level exploits, hardware attacks, and physical access are out of scope.\n[confirmed] Session streaming uses end-to-end encryption between encoder and client, though control plane can access unencrypted frames for policy enforcement.\n[confirmed] Ephemeral storage is guaranteed to be destroyed on container termination with no persistent artifacts.\n[confirmed] Control plane is a high-value target; compromise grants unauthorized session creation and policy bypass.\n[confirmed] Session TTL enforcement is reliable and cannot be bypassed by users or compromised browsers.\n[confirmed] Network egress from containers can be filtered but performance impacts are acceptable.\n[unconfirmed] WebRTC and UDP-based protocols may bypass network filtering; additional controls needed for comprehensive egress filtering."
+  },
+  "manualThreats": {
+    "L0": [],
+    "L1": [
+      {
+        "id": "tml-threat-persistent-tracking-fingerprinting",
+        "framework": "STRIDE",
+        "nodeId": "tml-component-browser-instance",
+        "category": "Persistent tracking and fingerprinting across sessions",
+        "severity": "High",
+        "description": "Tracking networks use cookies, IndexedDB, local storage, and browser fingerprinting to correlate user identity across sessions, undermining privacy guarantees.",
+        "importedFrom": {
+          "product": "OWASP Threat Model Library",
+          "externalId": "persistent-tracking-fingerprinting",
+          "fields": {
+            "threat_persona": "tracking-advertiser",
+            "event": "cross-session identity correlation",
+            "sources": "adversary",
+            "components_affected": "browser-instance",
+            "attack_mechanisms": "CAPEC-148 Content Spoofing",
+            "weaknesses": "CWE-359 Exposure of Private Personal Information to an Unauthorized Actor",
+            "risks": "tracking-privacy-violation (likelihood=possible, impact=major, score=12, level=high)",
+            "controls": "per-session-container-isolation=active/critical; forced-session-ttl=active/critical; ephemeral-storage-destruction=active/critical; no-session-resume=active/medium"
+          }
+        }
+      },
+      {
+        "id": "tml-threat-credential-token-leakage",
+        "framework": "STRIDE",
+        "nodeId": "tml-component-browser-instance",
+        "category": "Credential and token leakage via session persistence",
+        "severity": "Medium",
+        "description": "OAuth tokens, session cookies, and saved credentials persist in browser storage, creating risk of theft if session is compromised or storage not properly destroyed.",
+        "importedFrom": {
+          "product": "OWASP Threat Model Library",
+          "externalId": "credential-token-leakage",
+          "fields": {
+            "threat_persona": "credential-harvester",
+            "event": "credential exposure",
+            "sources": "adversary",
+            "components_affected": "browser-instance, container-runtime",
+            "attack_mechanisms": "CAPEC-204 Lifting Sensitive Data Embedded in Cache",
+            "weaknesses": "CWE-522 Insufficiently Protected Credentials",
+            "risks": "credential-exposure-risk (likelihood=unlikely, impact=severe, score=10, level=medium)",
+            "controls": "per-session-container-isolation=active/critical; forced-session-ttl=active/critical; ephemeral-storage-destruction=active/critical; no-session-resume=active/medium"
+          }
+        }
+      },
+      {
+        "id": "tml-threat-malware-persistence",
+        "framework": "STRIDE",
+        "nodeId": "tml-component-browser-instance",
+        "category": "Malware attempting to persist across session destruction",
+        "severity": "Low",
+        "description": "Drive-by malware, cryptominers, or persistent XSS payloads attempt to survive session termination by exploiting storage, network callbacks, or browser engine bugs.",
+        "importedFrom": {
+          "product": "OWASP Threat Model Library",
+          "externalId": "malware-persistence",
+          "fields": {
+            "threat_persona": "malware-operator",
+            "event": "malware persistence attempt",
+            "sources": "adversary",
+            "components_affected": "browser-instance, container-runtime",
+            "attack_mechanisms": "CAPEC-549 Local Execution of Code",
+            "weaknesses": "CWE-94 Improper Control of Generation of Code",
+            "risks": "browser-zero-day-containment (likelihood=unlikely, impact=moderate, score=6, level=low)",
+            "controls": "per-session-container-isolation=active/critical; network-egress-filtering=active/high; resource-quotas=active/medium; container-hardening=suggested/high; webrtc-udp-filtering=under_review/medium"
+          }
+        }
+      },
+      {
+        "id": "tml-threat-shared-endpoint-session-reuse",
+        "framework": "STRIDE",
+        "nodeId": "tml-component-stream-proxy",
+        "category": "Shared endpoint exploitation for session reuse",
+        "severity": "Medium",
+        "description": "Attackers on public Wi-Fi or shared workstations attempt to hijack active sessions or extract credentials from endpoint memory or cache.",
+        "importedFrom": {
+          "product": "OWASP Threat Model Library",
+          "externalId": "shared-endpoint-session-reuse",
+          "fields": {
+            "threat_persona": "shared-endpoint-attacker",
+            "event": "session hijacking from compromised endpoint",
+            "sources": "adversary",
+            "components_affected": "stream-proxy, api-gateway",
+            "attack_mechanisms": "CAPEC-60 Reusing Session IDs (aka Session Replay)",
+            "weaknesses": "CWE-384 Session Fixation"
+          }
+        }
+      },
+      {
+        "id": "tml-threat-control-plane-unauthorized-session",
+        "framework": "STRIDE",
+        "nodeId": "tml-component-api-gateway",
+        "category": "Unauthorized session creation via control plane compromise",
+        "severity": "Medium",
+        "description": "Attacker exploits control plane vulnerabilities or stolen credentials to create unauthorized sessions, bypass rate limits, or disable audit logging.",
+        "importedFrom": {
+          "product": "OWASP Threat Model Library",
+          "externalId": "control-plane-unauthorized-session",
+          "fields": {
+            "threat_persona": "control-plane-attacker",
+            "event": "control plane compromise",
+            "sources": "adversary",
+            "components_affected": "api-gateway, auth-service, session-orchestrator",
+            "attack_mechanisms": "CAPEC-115 Authentication Bypass",
+            "weaknesses": "CWE-287 Improper Authentication",
+            "risks": "control-plane-compromise (likelihood=unlikely, impact=severe, score=10, level=medium)",
+            "controls": "strong-control-plane-auth=active/critical; rate-limiting-session-creation=active/high; audit-logging=active/high"
+          }
+        }
+      },
+      {
+        "id": "tml-threat-ttl-bypass-session-extension",
+        "framework": "STRIDE",
+        "nodeId": "tml-component-policy-engine",
+        "category": "Session TTL bypass for indefinite session extension",
+        "severity": "Medium",
+        "description": "Attacker or compromised user manipulates session lifecycle to bypass TTL enforcement, maintaining long-lived sessions that accumulate tracking data.",
+        "importedFrom": {
+          "product": "OWASP Threat Model Library",
+          "externalId": "ttl-bypass-session-extension",
+          "fields": {
+            "threat_persona": "control-plane-attacker",
+            "event": "TTL policy violation",
+            "sources": "adversary",
+            "components_affected": "policy-engine, session-orchestrator",
+            "attack_mechanisms": "CAPEC-207 Removing Important Client Functionality",
+            "weaknesses": "CWE-613 Insufficient Session Expiration",
+            "risks": "control-plane-compromise (likelihood=unlikely, impact=severe, score=10, level=medium)",
+            "controls": "forced-session-ttl=active/critical; strong-control-plane-auth=active/critical; audit-logging=active/high; monitoring-anomaly-detection=suggested/medium"
+          }
+        }
+      },
+      {
+        "id": "tml-threat-container-escape",
+        "framework": "STRIDE",
+        "nodeId": "tml-component-container-runtime",
+        "category": "Container escape to access other sessions or host system",
+        "severity": "Medium",
+        "description": "Attacker exploits container runtime or kernel vulnerabilities to escape isolation, access other sessions, or compromise host infrastructure.",
+        "importedFrom": {
+          "product": "OWASP Threat Model Library",
+          "externalId": "container-escape",
+          "fields": {
+            "threat_persona": "malware-operator",
+            "event": "container breakout",
+            "sources": "adversary",
+            "components_affected": "container-runtime, browser-instance",
+            "attack_mechanisms": "CAPEC-233 Privilege Escalation",
+            "weaknesses": "CWE-269 Improper Privilege Management",
+            "risks": "container-isolation-failure (likelihood=rare, impact=severe, score=5, level=medium)",
+            "controls": "network-egress-filtering=active/high; container-hardening=suggested/high; monitoring-anomaly-detection=suggested/medium"
+          }
+        }
+      },
+      {
+        "id": "tml-threat-streaming-layer-exposure",
+        "framework": "STRIDE",
+        "nodeId": "tml-component-video-encoder",
+        "category": "Streaming layer interception exposing browser session content",
+        "severity": "Medium",
+        "description": "Attacker intercepts or decrypts video stream to observe user browsing activity, credentials entered, or sensitive information displayed.",
+        "importedFrom": {
+          "product": "OWASP Threat Model Library",
+          "externalId": "streaming-layer-exposure",
+          "fields": {
+            "threat_persona": "credential-harvester",
+            "event": "man-in-the-middle on stream",
+            "sources": "adversary",
+            "components_affected": "video-encoder, stream-proxy",
+            "attack_mechanisms": "CAPEC-117 Interception",
+            "weaknesses": "CWE-311 Missing Encryption of Sensitive Data",
+            "controls": "end-to-end-stream-encryption=active/critical; webrtc-udp-filtering=under_review/medium"
+          }
+        }
+      },
+      {
+        "id": "tml-threat-resource-exhaustion-dos",
+        "framework": "STRIDE",
+        "nodeId": "tml-component-api-gateway",
+        "category": "Resource exhaustion denial of service",
+        "severity": "Medium",
+        "description": "Attacker floods control plane with session requests or maintains excessive concurrent sessions to exhaust compute resources and prevent legitimate usage.",
+        "importedFrom": {
+          "product": "OWASP Threat Model Library",
+          "externalId": "resource-exhaustion-dos",
+          "fields": {
+            "threat_persona": "control-plane-attacker",
+            "event": "denial of service",
+            "sources": "adversary",
+            "components_affected": "api-gateway, session-orchestrator, container-runtime",
+            "attack_mechanisms": "CAPEC-125 Flooding",
+            "weaknesses": "CWE-400 Uncontrolled Resource Consumption",
+            "risks": "availability-dos-risk (likelihood=possible, impact=moderate, score=9, level=medium)",
+            "controls": "rate-limiting-session-creation=active/high; resource-quotas=active/medium; monitoring-anomaly-detection=suggested/medium"
+          }
+        }
+      },
+      {
+        "id": "tml-threat-incomplete-session-cleanup",
+        "framework": "STRIDE",
+        "nodeId": "tml-component-container-runtime",
+        "category": "Incomplete session cleanup leaving residual artifacts",
+        "severity": "Medium",
+        "description": "Container destruction fails to fully remove ephemeral storage, leaving cookies, cache, or credentials accessible to subsequent sessions on same host.",
+        "importedFrom": {
+          "product": "OWASP Threat Model Library",
+          "externalId": "incomplete-session-cleanup",
+          "fields": {
+            "threat_persona": "shared-endpoint-attacker",
+            "event": "data remnant exposure",
+            "sources": "failure",
+            "components_affected": "container-runtime, session-orchestrator",
+            "attack_mechanisms": "CAPEC-37 Retrieve Embedded Sensitive Data",
+            "weaknesses": "CWE-459 Incomplete Cleanup",
+            "risks": "credential-exposure-risk (likelihood=unlikely, impact=severe, score=10, level=medium); container-isolation-failure (likelihood=rare, impact=severe, score=5, level=medium)",
+            "controls": "ephemeral-storage-destruction=active/critical"
+          }
+        }
+      },
+      {
+        "id": "tml-threat-browser-engine-zero-day",
+        "framework": "STRIDE",
+        "nodeId": "tml-component-browser-instance",
+        "category": "Browser engine zero-day exploitation",
+        "severity": "Low",
+        "description": "Attacker exploits unpatched browser vulnerability to achieve remote code execution, sandbox escape, or information disclosure within session.",
+        "importedFrom": {
+          "product": "OWASP Threat Model Library",
+          "externalId": "browser-engine-zero-day",
+          "fields": {
+            "threat_persona": "malware-operator",
+            "event": "browser compromise",
+            "sources": "adversary",
+            "components_affected": "browser-instance",
+            "attack_mechanisms": "CAPEC-233 Privilege Escalation",
+            "weaknesses": "CWE-416 Use After Free",
+            "risks": "browser-zero-day-containment (likelihood=unlikely, impact=moderate, score=6, level=low)",
+            "controls": "browser-auto-updates=active/critical"
+          }
+        }
+      }
+    ],
+    "L2": [],
+    "L3": [],
+    "PQC": []
+  },
+  "controlStatuses": {
+    "tml-threat-persistent-tracking-fingerprinting": {
+      "status": "implemented",
+      "note": "Per-session container runtime with full namespace isolation（active / critical）, Enforced session TTL with automatic termination（active / critical）, Guaranteed ephemeral storage cleanup on termination（active / critical）, Disable session resume and persistence features（active / medium）",
+      "at": 1767052800000
+    },
+    "tml-threat-credential-token-leakage": {
+      "status": "implemented",
+      "note": "Per-session container runtime with full namespace isolation（active / critical）, Enforced session TTL with automatic termination（active / critical）, Guaranteed ephemeral storage cleanup on termination（active / critical）, Disable session resume and persistence features（active / medium）",
+      "at": 1767052800000
+    },
+    "tml-threat-malware-persistence": {
+      "status": "required",
+      "note": "Per-session container runtime with full namespace isolation（active / critical）, Network egress filtering and sandboxing（active / high）, Per-session resource quotas (CPU, memory, disk)（active / medium）, Container security hardening (seccomp, AppArmor, read-only root)（suggested / high）, WebRTC and UDP protocol filtering（under_review / medium）",
+      "at": 1767052800000
+    },
+    "tml-threat-control-plane-unauthorized-session": {
+      "status": "implemented",
+      "note": "Strong authentication and authorization for control plane（active / critical）, Rate limiting on session creation（active / high）, Audit logging of session lifecycle（active / high）",
+      "at": 1767052800000
+    },
+    "tml-threat-ttl-bypass-session-extension": {
+      "status": "required",
+      "note": "Enforced session TTL with automatic termination（active / critical）, Strong authentication and authorization for control plane（active / critical）, Audit logging of session lifecycle（active / high）, Real-time monitoring and anomaly detection（suggested / medium）",
+      "at": 1767052800000
+    },
+    "tml-threat-container-escape": {
+      "status": "required",
+      "note": "Network egress filtering and sandboxing（active / high）, Container security hardening (seccomp, AppArmor, read-only root)（suggested / high）, Real-time monitoring and anomaly detection（suggested / medium）",
+      "at": 1767052800000
+    },
+    "tml-threat-streaming-layer-exposure": {
+      "status": "required",
+      "note": "End-to-end encryption of video stream（active / critical）, WebRTC and UDP protocol filtering（under_review / medium）",
+      "at": 1767052800000
+    },
+    "tml-threat-resource-exhaustion-dos": {
+      "status": "required",
+      "note": "Rate limiting on session creation（active / high）, Per-session resource quotas (CPU, memory, disk)（active / medium）, Real-time monitoring and anomaly detection（suggested / medium）",
+      "at": 1767052800000
+    },
+    "tml-threat-incomplete-session-cleanup": {
+      "status": "implemented",
+      "note": "Guaranteed ephemeral storage cleanup on termination（active / critical）",
+      "at": 1767052800000
+    },
+    "tml-threat-browser-engine-zero-day": {
+      "status": "implemented",
+      "note": "Automated browser engine updates（active / critical）",
+      "at": 1767052800000
+    }
+  },
+  "updatedAt": 1796908161367
+}

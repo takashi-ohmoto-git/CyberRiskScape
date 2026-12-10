@@ -67,14 +67,14 @@ const NOTE_WIDTH = 320;
 const WIDE_NOTE_WIDTH = 520;
 
 /** 注釈の高さの見積もり（全角 1 文字 ≒ 13px・半角 ≒ 7px、1 行 ≒ 20px。重ならないように並べるためだけに使う）。 */
-function estimateHeight(text: string, width: number): number {
+export function estimateHeight(text: string, width: number): number {
   const lineWidth = (l: string) => [...l].reduce((w, ch) => w + (ch.charCodeAt(0) < 0x80 ? 7 : 13), 0);
   const lines = text.split('\n').reduce((sum, l) => sum + Math.max(1, Math.ceil(lineWidth(l) / width)), 0);
   return lines * 20 + 16;
 }
 
 /** 図の下端（ノード・境界・注釈の見積もり）。注釈を図の下に並べる起点。 */
-function bottomOf(nodes: readonly DiagramNode[], boundaries: readonly DiagramBoundary[], annotations: readonly DiagramAnnotation[]): number {
+export function bottomOf(nodes: readonly DiagramNode[], boundaries: readonly DiagramBoundary[], annotations: readonly DiagramAnnotation[]): number {
   return Math.max(
     0,
     ...nodes.map((n) => n.y + getNodeDimensions(n).h),
