@@ -216,7 +216,7 @@ components:
     shape: rounded
     color: "bg-transparent"
     description: "コンテナオーケストレーション基盤のクラスタ（Kubernetes 等のコントロールプレーンとワーカーノードを 1 ノードで表す）。上で動くアプリケーション・ワークロードは含めず、別ノード（アプリ等）で描く。仮想マシンを管理する基盤は HYPERVISOR、PaaS として使うマネージドの実行環境は PAAS を使う。クラウドでは Amazon EKS・ECS / Azure AKS / Google GKE / OCI OKE 等のクラスタが該当する。"
-    canContain: [CREDENTIAL, LOG, SOURCE_CODE]
+    canContain: [CREDENTIAL, LOG, SOURCE_CODE, CONFIG_INFO]
     posture: [log, patch, accountReview, container]
 
   - id: SIEM

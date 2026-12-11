@@ -115,6 +115,7 @@ so CyberRiskScape **does not guess**.
 
 Only for the six templates in §5, a person read the source model and assigned types to the elements whose role clearly matches (for example user, gateway, storage, and secrets vault).
 **Only some elements got a type; the rest remain basic types.** Internal parts of a product and broad-role services were not mapped.
+Where the source model clearly states what a data store holds, that **data asset is placed inside it** (logs in a log store, credentials in a credential store, personal data and configuration data in a database of user accounts and configuration).
 The import feature does not guess these; they come from a mapping table (bundled data) made for the bundled templates. When you import your own JSON, such types are not assigned.
 
 ---

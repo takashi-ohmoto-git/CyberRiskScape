@@ -163,7 +163,7 @@ components:
     shape: rounded
     color: "bg-transparent"
     description: "ソフトウェア更新パッケージに署名し、車両へ無線（OTA）で配信するサーバー。署名鍵が漏れると全車両に不正な更新を配れるため、署名鍵の保護と更新の検証が要点。UN-R156（SUMS）の対象になる。"
-    canContain: [SOURCE_CODE, CREDENTIAL, LOG, OTHER_DOCUMENT]
+    canContain: [SOURCE_CODE, CONFIG_INFO, CREDENTIAL, LOG, OTHER_DOCUMENT]
     posture: [log, patch]
 
   - id: VEHICLE_PKI

@@ -75,7 +75,7 @@
         },
         {
           "id": "tml-store-audit-log-store",
-          "type": "SIEM",
+          "type": "STORAGE",
           "x": 436,
           "y": 400,
           "label": "Audit Log Storage",
@@ -144,6 +144,26 @@
           "label": "Malicious Website Operator",
           "description": "External threat actor operating compromised or malicious websites that attempt to exploit browsers or track users.\n[TML] 種類: actor（malicious-website）\n[TML] 属性: type = third_party / permissions = Serve content to isolated browsers, attempt exploits, deploy tracking mechanisms.\n[TML] 要確認：型を推測できないため EXTERNAL_ENTITY として取り込みました（基本の型）。実態に合う型に変えてください。",
           "seq": 15
+        },
+        {
+          "id": "tml-store-audit-log-store-in-log",
+          "type": "LOG",
+          "x": 436,
+          "y": 400,
+          "parentId": "tml-store-audit-log-store",
+          "label": "ログ",
+          "description": "[TML] 元のモデルの説明から、同梱の対応表が中身として置いたデータ資産です。",
+          "seq": 16
+        },
+        {
+          "id": "tml-store-user-credential-store-in-credential",
+          "type": "CREDENTIAL",
+          "x": 636,
+          "y": 400,
+          "parentId": "tml-store-user-credential-store",
+          "label": "認証情報",
+          "description": "[TML] 元のモデルの説明から、同梱の対応表が中身として置いたデータ資産です。",
+          "seq": 17
         }
       ],
       "edges": [
@@ -526,7 +546,7 @@
       "boundary": 0
     },
     "L1": {
-      "node": 15,
+      "node": 17,
       "edge": 16,
       "boundary": 5
     },
@@ -854,5 +874,5 @@
       "at": 1767052800000
     }
   },
-  "updatedAt": 1796908160049
+  "updatedAt": 1796947087128
 }

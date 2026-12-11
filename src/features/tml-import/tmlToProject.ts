@@ -16,12 +16,13 @@ import type {
 import { EMPTY_LAYER, EMPTY_PROJECT_META } from '../../core/model/types';
 import { MACRO_TRUST_TO_TRUST_LEVEL } from '../../core/constants/boundaryTypes';
 import { getNodeDimensions } from '../../core/canvas/nodeGeometry';
+import { getComponentRegistry } from '../../component-library/defaultRegistry';
 import { getLocale, translate, type TranslationKey } from '../../i18n';
 import { serializeProject } from '../persistence/serialize';
 import type { PersistedProject } from '../persistence/schema';
 import { bottomOf, estimateHeight } from '../tm7-import/tm7ToProject';
 import { parseTml, TML_MAX_BYTES, type TmlModel } from './parseTml';
-import { BUNDLED_TML_MAP, resolveTmlNode, resolveTmlZone, type TmlElementKind, type TmlMap } from './tmlMap';
+import { BUNDLED_TML_MAP, resolveTmlContains, resolveTmlNode, resolveTmlZone, type TmlElementKind, type TmlMap } from './tmlMap';
 
 /**
  * OWASP Threat Model Library（スキーマ v1.0.2）の JSON → CyberRiskScape のプロジェクト。
@@ -255,6 +256,26 @@ function convert(model: TmlModel, map: TmlMap, now: number, t: T): TmlImportResu
     .filter((p) => p.zone === undefined)
     .sort((a, b) => kindRank(a.node) - kindRank(b.node))
     .forEach((p, i) => nodes.push(centered(p.node, -(CELL_W + ZONE_GAP), i * CELL_H)));
+
+  // 対応表に書いたデータ資産を、要素の中に置く（内包。位置は親と同じ）。
+  const registry = getComponentRegistry(getLocale());
+  for (const kind of KIND_ORDER) {
+    for (const [name, { id }] of idByKind[kind]) {
+      const parent = nodes.find((n) => n.id === id);
+      if (!parent) continue;
+      for (const docType of resolveTmlContains(map, scopeTitle, kind, name)) {
+        nodes.push({
+          id: `${id}-in-${docType.toLowerCase().replace(/_/g, '-')}`,
+          type: docType,
+          x: parent.x,
+          y: parent.y,
+          parentId: id,
+          label: registry.get(docType)?.label ?? docType,
+          description: t('tml.desc.contained'),
+        });
+      }
+    }
+  }
 
   // ── 線 ──
   const edges: DiagramEdge[] = [];

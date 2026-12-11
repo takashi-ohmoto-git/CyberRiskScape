@@ -75,7 +75,7 @@
         },
         {
           "id": "tml-store-audit-log-store",
-          "type": "SIEM",
+          "type": "STORAGE",
           "x": 436,
           "y": 400,
           "label": "Audit Log Storage",
@@ -144,6 +144,26 @@
           "label": "Malicious Website Operator",
           "description": "External threat actor operating compromised or malicious websites that attempt to exploit browsers or track users.\n[TML] Kind: actor (malicious-website)\n[TML] Attributes: type = third_party / permissions = Serve content to isolated browsers, attempt exploits, deploy tracking mechanisms.\n[TML] Review: the type cannot be inferred, so this was imported as EXTERNAL_ENTITY (a basic type). Change it to the type that matches.",
           "seq": 15
+        },
+        {
+          "id": "tml-store-audit-log-store-in-log",
+          "type": "LOG",
+          "x": 436,
+          "y": 400,
+          "parentId": "tml-store-audit-log-store",
+          "label": "Logs",
+          "description": "[TML] A data asset placed inside by the bundled mapping, based on the description in the source model.",
+          "seq": 16
+        },
+        {
+          "id": "tml-store-user-credential-store-in-credential",
+          "type": "CREDENTIAL",
+          "x": 636,
+          "y": 400,
+          "parentId": "tml-store-user-credential-store",
+          "label": "Credentials",
+          "description": "[TML] A data asset placed inside by the bundled mapping, based on the description in the source model.",
+          "seq": 17
         }
       ],
       "edges": [
@@ -526,7 +546,7 @@
       "boundary": 0
     },
     "L1": {
-      "node": 15,
+      "node": 17,
       "edge": 16,
       "boundary": 5
     },
@@ -854,5 +874,5 @@
       "at": 1767052800000
     }
   },
-  "updatedAt": 1796908161367
+  "updatedAt": 1796947095139
 }

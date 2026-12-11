@@ -74,7 +74,7 @@ components:
     shape: rounded
     color: "bg-transparent"
     description: "ビルド・テスト・デプロイを自動実行する基盤。API テストランナーや構成の自動適用を含む。"
-    canContain: [SOURCE_CODE, CREDENTIAL, LOG, API_SPEC]
+    canContain: [SOURCE_CODE, CONFIG_INFO, CREDENTIAL, LOG, API_SPEC]
 
   # ── Identity & Secrets ──────────────────────────────────────
     posture: [log, accountReview]

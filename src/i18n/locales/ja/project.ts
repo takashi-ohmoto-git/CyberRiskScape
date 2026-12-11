@@ -352,6 +352,7 @@ export const jaProject = {
   'tml.desc.review': '[TML] 要確認：型を推測できないため {type} として取り込みました（基本の型）。実態に合う型に変えてください。',
   'tml.desc.reviewZone': '[TML] 要確認：ゾーンの型を推測できないため {type} の境界として取り込みました（基本の型）。実態に合う境界に変えてください。',
   'tml.desc.flowAuth': '[TML] 境界の認証方式: {authn} / 認可方式: {authz}',
+  'tml.desc.contained': '[TML] 元のモデルの説明から、同梱の対応表が中身として置いたデータ資産です。',
   'tml.desc.fullName': '[TML] 名前（全文）: {name}',
   'tml.annotation.zone': '[TML] ゾーン「{title}」（{name}）',
   'tml.annotation.danglingFlow': '[TML] つながっていないデータフロー「{name}」（{symbolic}）— 要確認：両端の要素につなぎ直してください。',

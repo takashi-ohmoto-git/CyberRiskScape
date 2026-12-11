@@ -105,6 +105,10 @@ components:
     label: "Source code"
     description: "Application and infrastructure source code, IaC, and configuration files."
 
+  CONFIG_INFO:
+    label: "Configuration data"
+    description: "Settings of a system or application (endpoints, permissions, feature switches). Changing them changes behavior, and they may include credentials such as connection strings. Use Source code for configuration files managed as code (IaC and the like)."
+
   CREDENTIAL:
     label: "Credentials"
     description: "Authentication material such as API keys, tokens, passwords, private keys, and certificates."

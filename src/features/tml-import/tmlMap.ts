@@ -41,6 +41,14 @@ const ModelOverride = z.object({
     })
     .default({ actors: {}, components: {}, data_stores: {} }),
   zones: z.record(z.string(), BoundaryTarget).default({}),
+  /** 要素の中に置くデータ資産（DOCUMENTS の型）。要素は `elements` と同じ種類・symbolic_name で引く。 */
+  contains: z
+    .object({
+      actors: z.record(z.string(), z.array(NodeTarget)).default({}),
+      components: z.record(z.string(), z.array(NodeTarget)).default({}),
+      data_stores: z.record(z.string(), z.array(NodeTarget)).default({}),
+    })
+    .default({ actors: {}, components: {}, data_stores: {} }),
 });
 
 const TmlMapSchema = z.object({
@@ -80,6 +88,11 @@ export function resolveTmlNode(
   if (override) return { node: override, exact: true };
   const generic = { actors: map.generic.actor, components: map.generic.component, data_stores: map.generic.data_store }[kind];
   return { node: generic.node, exact: false };
+}
+
+/** 要素の中に置くデータ資産の型を引く（モデル別の対応表に書いたものだけ。無ければ空）。 */
+export function resolveTmlContains(map: TmlMap, scopeTitle: string, kind: TmlElementKind, symbolicName: string): string[] {
+  return map.models.find((m) => m.scopeTitle === scopeTitle)?.contains[kind][symbolicName] ?? [];
 }
 
 /** ゾーンの境界を引く。 */

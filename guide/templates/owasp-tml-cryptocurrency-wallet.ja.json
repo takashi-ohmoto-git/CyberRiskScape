@@ -135,6 +135,26 @@
           "label": "MongoDB (Exchange Data)",
           "description": "NoSQL store used by Exchange API for trading data, logs, etc.\n[TML] 種類: data store（store-mongodb）\n[TML] 属性: type = object\n[TML] データセット: Exchange Operational Data (trades, logs, metadata)（data_sensitivity = biz / encrypted = true）",
           "seq": 14
+        },
+        {
+          "id": "tml-store-store-mysql-config-in-personal-info",
+          "type": "PERSONAL_INFO",
+          "x": 1396,
+          "y": 240,
+          "parentId": "tml-store-store-mysql-config",
+          "label": "個人情報",
+          "description": "[TML] 元のモデルの説明から、同梱の対応表が中身として置いたデータ資産です。",
+          "seq": 15
+        },
+        {
+          "id": "tml-store-store-mysql-config-in-config-info",
+          "type": "CONFIG_INFO",
+          "x": 1396,
+          "y": 240,
+          "parentId": "tml-store-store-mysql-config",
+          "label": "設定情報",
+          "description": "[TML] 元のモデルの説明から、同梱の対応表が中身として置いたデータ資産です。",
+          "seq": 16
         }
       ],
       "edges": [
@@ -409,7 +429,7 @@
       "boundary": 0
     },
     "L1": {
-      "node": 14,
+      "node": 16,
       "edge": 11,
       "boundary": 3
     },
@@ -520,5 +540,5 @@
       "at": 1764892800000
     }
   },
-  "updatedAt": 1796908164064
+  "updatedAt": 1796947088434
 }

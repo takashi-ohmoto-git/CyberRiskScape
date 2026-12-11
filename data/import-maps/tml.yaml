@@ -44,10 +44,14 @@ authMethods:
 #       data_stores: { db: DATABASE }
 #     zones:               # symbolic_name → 境界
 #       prod: { type: ROUNDED, macroTrust: Security Zone }
+#     contains:            # 種類ごとに symbolic_name → 中に置くデータ資産（DOCUMENTS の型）
+#       data_stores: { db: [PERSONAL_INFO] }
 #
 # 下の 6 件は、OWASP Threat Model Library が公開しているモデル（上流コミット f1f60cc、2026-12-02）を読んで型を当てたもの
 # （2026-12-10）。役割がはっきり一致する要素だけを寄せ、製品の内部の部品・役割の広いサービスは基本の型のままにしている。
 # ゾーンは、インターネットと外部の組織を RECT（Internet）、組織の内側を ROUNDED（Security Zone）にした。
+# ログの保管はストレージに寄せ、中にログを置く。認証情報・利用者のアカウント・設定を持つと説明にあるストアは、中にその資産を置く
+# （2026-12-11 ユーザー決定）。
 models:
   - scopeTitle: "Husky AI"
     elements:
@@ -58,11 +62,13 @@ models:
         ml-models-blob: STORAGE
         api-key-storage: SECRETS_VAULT
         secret-key-storage: SECRETS_VAULT
-        bastion-logs-storage: SIEM
+        bastion-logs-storage: STORAGE
     zones:
       prod-zone: { type: ROUNDED, macroTrust: Security Zone }
       experimental-zone: { type: ROUNDED, macroTrust: Security Zone }
       public: { type: RECT, trustLevel: Internet }
+    contains:
+      data_stores: { bastion-logs-storage: [LOG] }
 
   - scopeTitle: "HashiCorp Vault"
     elements:
@@ -107,13 +113,15 @@ models:
     elements:
       actors: { end-user: USER, platform-admin: USER }
       components: { api-gateway: GATEWAY, container-runtime: CONTAINER_PLATFORM }
-      data_stores: { audit-log-store: SIEM, user-credential-store: SECRETS_VAULT }
+      data_stores: { audit-log-store: STORAGE, user-credential-store: SECRETS_VAULT }
     zones:
       user-endpoint: { type: RECT, trustLevel: Internet }
       control-plane: { type: ROUNDED, macroTrust: Security Zone }
       container-runtime: { type: ROUNDED, macroTrust: Security Zone }
       streaming-layer: { type: ROUNDED, macroTrust: Security Zone }
       public-internet: { type: RECT, trustLevel: Internet }
+    contains:
+      data_stores: { audit-log-store: [LOG], user-credential-store: [CREDENTIAL] }
 
   - scopeTitle: "Electrum Wallet + Exchange + Blockchain Integration"
     elements:
@@ -124,3 +132,5 @@ models:
       tz-user-device: { type: RECT, trustLevel: Internet }
       tz-internet: { type: RECT, trustLevel: Internet }
       tz-exchange-internal: { type: ROUNDED, macroTrust: Security Zone }
+    contains:
+      data_stores: { store-mysql-config: [PERSONAL_INFO, CONFIG_INFO] }

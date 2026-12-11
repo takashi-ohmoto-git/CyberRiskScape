@@ -65,7 +65,7 @@ components:
     shape: data-store
     color: "bg-transparent"
     description: "永続化されたデータの格納場所（DB、ファイルストア、キャッシュ）。"
-    canContain: [PERSONAL_INFO, CONFIDENTIAL_INFO, SOURCE_CODE, CREDENTIAL, LOG, VOICE_RECORDING, API_SPEC, OTHER_DOCUMENT]
+    canContain: [PERSONAL_INFO, CONFIDENTIAL_INFO, SOURCE_CODE, CONFIG_INFO, CREDENTIAL, LOG, VOICE_RECORDING, API_SPEC, OTHER_DOCUMENT]
 
   # ── AI Components ───────────────────────────────────────────
     posture: [log, encryptionAtRest]
@@ -85,7 +85,7 @@ components:
     shape: rounded
     color: "bg-violet-600"
     description: "埋め込みベクトルや RAG インデックスを保持するストア。"
-    canContain: [PERSONAL_INFO, CONFIDENTIAL_INFO, SOURCE_CODE, CREDENTIAL, LOG, OTHER_DOCUMENT]
+    canContain: [PERSONAL_INFO, CONFIDENTIAL_INFO, SOURCE_CODE, CONFIG_INFO, CREDENTIAL, LOG, OTHER_DOCUMENT]
     posture: [log, encryptionAtRest]
 
   - id: TOOL
@@ -131,7 +131,7 @@ components:
     shape: rounded
     color: "bg-yellow-600"
     description: "PC 端末。managedState で MDM 配下か BYOD かを表現。"
-    canContain: [PERSONAL_INFO, CONFIDENTIAL_INFO, SOURCE_CODE, CREDENTIAL, LOG, OTHER_DOCUMENT]
+    canContain: [PERSONAL_INFO, CONFIDENTIAL_INFO, SOURCE_CODE, CONFIG_INFO, CREDENTIAL, LOG, OTHER_DOCUMENT]
     posture: [encryptionAtRest, patch]
 
   - id: SMARTPHONE
@@ -141,7 +141,7 @@ components:
     shape: rounded
     color: "bg-yellow-600"
     description: "モバイル端末。managedState で MDM 配下か BYOD かを表現。"
-    canContain: [PERSONAL_INFO, CONFIDENTIAL_INFO, SOURCE_CODE, CREDENTIAL, LOG, OTHER_DOCUMENT]
+    canContain: [PERSONAL_INFO, CONFIDENTIAL_INFO, SOURCE_CODE, CONFIG_INFO, CREDENTIAL, LOG, OTHER_DOCUMENT]
     posture: [encryptionAtRest, patch]
 
   - id: IOT
@@ -244,6 +244,14 @@ components:
     shape: rounded
     color: "bg-cyan-600"
     description: "アプリケーション／インフラのソースコード、IaC、設定ファイル。"
+
+  - id: CONFIG_INFO
+    label: "設定情報"
+    category: DOCUMENTS
+    icon: { kind: builtin, name: "sliders-horizontal" }
+    shape: rounded
+    color: "bg-cyan-600"
+    description: "システムやアプリケーションの設定値（接続先・権限・機能の有効／無効など）。書き換えられると動作が変わり、接続文字列などの認証情報を含むことがある。ソースコードとして管理する設定ファイル（IaC 等）はソースコードを使う。"
 
   - id: CREDENTIAL
     label: "認証情報"

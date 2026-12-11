@@ -44,6 +44,16 @@ describe.each(TEMPLATES)('同梱テンプレート owasp-tml-%s', (name) => {
       ...Object.entries(model.elements.data_stores).map(([s, t]) => [`tml-store-${s}`, t]),
     ];
     expect(expected.filter(([id, type]) => typeOf.get(id) !== type)).toEqual([]);
+    const prefix = { actors: 'tml-actor-', components: 'tml-component-', data_stores: 'tml-store-' } as const;
+    const missing: string[] = [];
+    for (const kind of ['actors', 'components', 'data_stores'] as const) {
+      for (const [s, docs] of Object.entries(model.contains[kind])) {
+        for (const d of docs) {
+          if (!p.layers!.L1.nodes.some((n) => n.parentId === `${prefix[kind]}${s}` && n.type === d)) missing.push(`${s}/${d}`);
+        }
+      }
+    }
+    expect(missing).toEqual([]);
     const boundaryIds = new Set(p.layers!.L1.boundaries.map((b) => b.id));
     expect(Object.keys(model.zones).filter((z) => !boundaryIds.has(`tml-zone-${z}`))).toEqual([]);
   });

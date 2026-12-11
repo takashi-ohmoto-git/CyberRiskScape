@@ -105,6 +105,36 @@ describe('tmlToProject', () => {
     expect(db).toContain('record_count = 1000');
   });
 
+  it('contains に書いたデータ資産は、要素の中（parentId）に同じ位置で置く。書かなければ置かない', () => {
+    expect(L1(convert()).nodes.some((n) => n.parentId)).toBe(false);
+    const map = loadTmlMap(
+      [
+        'schemaVersion: 1',
+        'generic:',
+        '  actor: { node: EXTERNAL_ENTITY }',
+        '  component: { node: PROCESS }',
+        '  data_store: { node: DATA_STORE }',
+        '  zone: { boundary: { type: RECT, trustLevel: Internal } }',
+        'authMethods: []',
+        'models:',
+        '  - scopeTitle: Example Shop',
+        '    elements:',
+        '      data_stores: { db: DATABASE }',
+        '    contains:',
+        '      data_stores: { db: [PERSONAL_INFO, CONFIG_INFO] }',
+        '',
+      ].join('\n'),
+    );
+    const r = convert(raw(), map);
+    const db = node(r, 'Orders DB');
+    const inside = L1(r).nodes.filter((n) => n.parentId === db.id);
+    expect(inside.map((n) => [n.id, n.type, n.x, n.y])).toEqual([
+      ['tml-store-db-in-personal-info', 'PERSONAL_INFO', db.x, db.y],
+      ['tml-store-db-in-config-info', 'CONFIG_INFO', db.x, db.y],
+    ]);
+    expect(PersistedProjectSchema.safeParse(r.project).success).toBe(true);
+  });
+
   it('全ノードの中心が属するゾーンの境界の内側にあり、ノードどうしが重ならない', () => {
     const r = convert();
     const l = L1(r);

@@ -353,6 +353,7 @@ export const enProject: Partial<Record<TranslationKey, string>> = {
   'tml.desc.review': '[TML] Review: the type cannot be inferred, so this was imported as {type} (a basic type). Change it to the type that matches.',
   'tml.desc.reviewZone': '[TML] Review: the zone type cannot be inferred, so this was imported as a {type} boundary (a basic type). Change it to the boundary that matches.',
   'tml.desc.flowAuth': '[TML] Boundary authentication: {authn} / authorization: {authz}',
+  'tml.desc.contained': '[TML] A data asset placed inside by the bundled mapping, based on the description in the source model.',
   'tml.desc.fullName': '[TML] Full name: {name}',
   'tml.annotation.zone': '[TML] Zone "{title}" ({name})',
   'tml.annotation.danglingFlow': '[TML] Unconnected data flow "{name}" ({symbolic}) - Review: reconnect it to the elements at both ends.',

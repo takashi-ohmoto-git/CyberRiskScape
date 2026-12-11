@@ -57,7 +57,7 @@
         },
         {
           "id": "tml-store-bastion-logs-storage",
-          "type": "SIEM",
+          "type": "STORAGE",
           "x": 476,
           "y": 240,
           "label": "Bastion Logs Storage",
@@ -162,6 +162,16 @@
           "label": "Third party tools",
           "description": "External third party tools for the services\n[TML] 種類: actor（third-party-tools）\n[TML] 属性: type = third_party / permissions = No direct permissions works on pull\n[TML] 要確認：型を推測できないため EXTERNAL_ENTITY として取り込みました（基本の型）。実態に合う型に変えてください。",
           "seq": 17
+        },
+        {
+          "id": "tml-store-bastion-logs-storage-in-log",
+          "type": "LOG",
+          "x": 476,
+          "y": 240,
+          "parentId": "tml-store-bastion-logs-storage",
+          "label": "ログ",
+          "description": "[TML] 元のモデルの説明から、同梱の対応表が中身として置いたデータ資産です。",
+          "seq": 18
         }
       ],
       "edges": [
@@ -597,7 +607,7 @@
       "boundary": 0
     },
     "L1": {
-      "node": 17,
+      "node": 18,
       "edge": 21,
       "boundary": 3
     },
@@ -860,5 +870,5 @@
       "at": 1748390400000
     }
   },
-  "updatedAt": 1796908143671
+  "updatedAt": 1796947081802
 }

@@ -4,7 +4,7 @@
 
 [![License](https://img.shields.io/badge/license-Apache%202.0-blue.svg)](LICENSE)
 [![Threat rules](https://img.shields.io/badge/threat%20rules-319-orange.svg)](data/threat-library)
-[![Tests](https://img.shields.io/badge/tests-3161%20passing-brightgreen.svg)](#開発)
+[![Tests](https://img.shields.io/badge/tests-3164%20passing-brightgreen.svg)](#開発)
 [![Demo](https://img.shields.io/badge/demo-live-blueviolet.svg)](https://takashi-ohmoto-git.github.io/CyberRiskScape/)
 
 [English](README.md) | **日本語**
@@ -123,7 +123,7 @@ API ゲートウェイ・API テスト・ID 基盤・AI エージェント基盤
 
 ### 主な機能
 
-- **ビジュアル DFD エディタ** — 151 種のコンポーネント型（14 ライブラリ・16 カテゴリ）、
+- **ビジュアル DFD エディタ** — 152 種のコンポーネント型（14 ライブラリ・16 カテゴリ）、
   トラスト境界、データフローの暗号化区分・認証状態の表現。ネットワーク・セキュリティ機器
   （クラウドの同等サービスの例つき）、Storage & Databases、DFD 標準記法（Yourdon 法）で
   表示する Basic Shapes (DFD) を収録
@@ -238,7 +238,7 @@ npm run test:watch   # テスト watch モード
 npx tsc --noEmit     # 型チェック（strict）
 ```
 
-変更後の標準的な検証は `npx tsc --noEmit` とテストの実行です。現在 3,161 件の
+変更後の標準的な検証は `npx tsc --noEmit` とテストの実行です。現在 3,164 件の
 テストが通ります。
 
 ---

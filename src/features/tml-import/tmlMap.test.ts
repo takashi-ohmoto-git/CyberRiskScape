@@ -14,6 +14,22 @@ describe('BUNDLED_TML_MAP', () => {
     expect(targets.filter((t) => !ids.has(t))).toEqual([]);
   });
 
+  it('contains のデータ資産は DOCUMENTS の型で、対応表に型を書いた要素の型がそれを内包できる', () => {
+    const byId = new Map(BUNDLED_COMPONENT_LIBRARY.components.map((c) => [c.id, c]));
+    const bad: string[] = [];
+    for (const m of BUNDLED_TML_MAP.models) {
+      for (const kind of ['actors', 'components', 'data_stores'] as const) {
+        for (const [name, docs] of Object.entries(m.contains[kind])) {
+          const parent = byId.get(m.elements[kind][name] ?? '');
+          for (const d of docs) {
+            if (byId.get(d)?.category !== 'DOCUMENTS' || !parent?.canContain?.includes(d)) bad.push(`${m.scopeTitle}/${name}/${d}`);
+          }
+        }
+      }
+    }
+    expect(bad).toEqual([]);
+  });
+
   it('authMethods の auth は AuthType の値で、方式の重複が無い', () => {
     const valid = ['None', 'Password', 'ApiKey', 'Token', 'MFA', 'Passkey', 'Certificate'];
     expect(BUNDLED_TML_MAP.authMethods.length).toBeGreaterThan(0);
